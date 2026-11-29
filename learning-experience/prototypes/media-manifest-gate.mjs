@@ -19,10 +19,13 @@ function eligible(a, c) {
     a.approval?.assetId === a.id && a.approval?.courseId === a.courseId && a.approval?.objectiveId === a.objectiveId;
 }
 function available(a, records, context) {
-  if (!eligible(a, context)) return false;
+  if (!eligible(a, context) || !Array.isArray(records)) return false;
+  // Reject ambiguous asset identities and require the selected record itself.
+  const primary = records.filter(b => b?.id === a.id);
+  if (primary.length !== 1 || primary[0] !== a) return false;
   if (a.kind === "text") return true;
-  const matches = records.filter(b => b.id === a.alternativeId);
-  return matches.length === 1 && matches[0].kind === "text" && matches[0].id !== a.id && eligible(matches[0],context);
+  const matches = records.filter(b => b?.id === a.alternativeId);
+  return matches.length === 1 && matches[0].kind === "text" && matches[0].id !== a.id && eligible(matches[0],context) && matches[0].educationalHash === a.educationalHash;
 }
 // Synthetic fixtures only. Digests are placeholders, not computed asset hashes.
 const d = "a".repeat(64), m = "b".repeat(64);
@@ -31,7 +34,7 @@ const base = {educationalHash,courseId:"course",objectiveId:"objective",sourceId
 const asset = (id,kind) => ({...base,id,kind,approval:{educationalHash,assetId:id,courseId:base.courseId,objectiveId:base.objectiveId,sourceId:base.sourceId,sourceVersion:base.sourceVersion,sourceDigest:d,mediaDigest:m}});
 const textAsset = asset("text","text"), video = {...asset("video","video"),alternativeId:"text"};
 const context = {backendVerified:true,learnerId:"learner",courseId:"course",objectiveId:"objective",entitlements:["text","video"].map(assetId=>({assetId,learnerId:"learner",courseId:"course",active:true}))};
-const check = (a=video, records=[textAsset,video], c=context) => available(a,records,c);
+const check = (a=video, records=[textAsset,video], c=context) => available(a,records.map(b=>b.id===a.id?a:b),c);
 const cases = [
  ["valid synthetic video",check(),true],
  ["valid text",check(textAsset),true],
@@ -54,6 +57,11 @@ const cases = [
  ["changed educational content",check({...video,educationalHash:"fedcba9876543210"}),false],
  ["missing educational approval",check({...video,approval:{...video.approval,educationalHash:undefined}}),false],
  ["digest cannot replace educational hash",check({...video,educationalHash:d,approval:{...video.approval,educationalHash:d}}),false],
+ ["duplicate primary",available(video,[textAsset,video,video],context),false],
+ ["detached primary",available({...video},[textAsset,video],context),false],
+ ["missing primary",available(video,[textAsset],context),false],
+ ["missing registry",available(video,null,context),false],
+ ["different approved educational version in fallback",check(video,[{...textAsset,educationalHash:"fedcba9876543210",approval:{...textAsset.approval,educationalHash:"fedcba9876543210"}},video]),false],
  ["preference invariance",check(video,[textAsset,video],{...context,startMode:"reading",lowBandwidth:true}),true]
 ];
 for (const [name,actual,expected] of cases) if(actual!==expected) throw new Error(name);
