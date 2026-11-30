@@ -24,10 +24,42 @@ These are qualitative release-review criteria, not fabricated numerical scores. 
 
 - Product design: favor generous space, intentional hierarchy, clear primary actions, accessible typography, and coherent but distinctive visual character. Use illustration where it communicates or welcomes; remove decoration that competes with learning.
 - Learning design: prioritize accurate, well-structured explanations, active recall, meaningful practice, helpful feedback and visible mastery. Measure learning outcomes, not just consumption.
-- Media: design notes, flashcards, quizzes, audio, video and other formats for the strengths of each medium, with a consistent underlying curriculum.
+- Media: design each of the eight canonical study formats for its distinct strengths, with a consistent underlying curriculum.
 - Personalization: adapt to learner goals, time, preferences and evidence of understanding; retain learner choice and control.
 - Engagement: earn return visits through genuine usefulness, curiosity and progress. Avoid manipulative streaks, artificial urgency, addictive mechanics and misleading rewards.
 - Communication: show the value of learning clearly and credibly rather than overpromising.
+
+## Learner agency and a coherent multimedia curriculum
+
+**Personalization without fragmentation. Freedom without confusion.**
+
+Almanac gives learners control over how they learn while retaining responsibility for the educational quality of what they receive. One coherent curriculum, many distinct ways to experience knowledge. Each medium deserves its own purpose-built experience rather than being forced into a single interface.
+
+### Canonical study formats
+
+The founder-supplied Studio reference (2026-11-30) establishes eight planned study formats:
+
+| Format | Educational role |
+| --- | --- |
+| Audio Overview | Listen to explanations and discussion; provide transcripts where possible. |
+| Video Overview | See concepts explained through visual storytelling and demonstrations. |
+| Slide deck | Work through structured presentations and revision sequences. |
+| Mind Map | Explore relationships, hierarchies and connections between concepts. |
+| Reports | Read structured study notes, guides, summaries and explanatory reports. |
+| Flashcards | Retrieve knowledge through active recall and review. |
+| Quiz | Apply knowledge, identify gaps and receive explanatory feedback. |
+| Infographic | Understand relationships and key facts through concise visual synthesis. |
+
+Public-facing terminology may be adapted for clarity, but all eight formats must be represented in product architecture, content planning, discovery, package customization and experience-design coverage. Study notes are a Reports subtype, not an additional mandatory format. These are intended offerings, not proof that each format is currently available in production.
+
+### Self-service guardrails
+
+- Begin with learner goals, course scope, timeline and available study time.
+- Recommend a balanced mix based on learning outcomes and the nature of the material; never claim one preferred format is inherently optimal for a learner.
+- Preserve choice; explain coverage gaps or trade-offs if a learner removes a recommended format.
+- Show inclusions, scope, pricing and delivery expectations before commitment; avoid unverified claims.
+- Maintain source fidelity, curriculum alignment, accessibility and quality review across formats. Do not substitute visual polish for academic accuracy.
+- Distinguish ready-to-use resources from custom requests and planned or unavailable features.
 
 ## Review and iteration
 
