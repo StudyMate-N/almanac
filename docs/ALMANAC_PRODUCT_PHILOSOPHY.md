@@ -29,6 +29,23 @@ These are qualitative release-review criteria, not fabricated numerical scores. 
 - Engagement: earn return visits through genuine usefulness, curiosity and progress. Avoid manipulative streaks, artificial urgency, addictive mechanics and misleading rewards.
 - Communication: show the value of learning clearly and credibly rather than overpromising.
 
+## Learner needs and value proposition
+
+Almanac exists to close concrete learning gaps, not merely to distribute study media. The initial portfolio, supplied by the founder on 2026-11-30, consists of four expandable service areas:
+
+| Learning need | Intended offering | Learner outcome |
+| --- | --- | --- |
+| Upcoming academic examinations | Academic exam preparation (midterms and finals) | Prepare against the relevant syllabus and timeline; identify and address knowledge gaps. |
+| Professional or licensing examinations | Certification exam preparation (e.g., NCLEX) | Build exam-aligned knowledge, clinical or professional reasoning, and practice confidence. |
+| Limited time to learn a subject | Crash courses | Prioritize essential concepts in a focused, time-bounded curriculum. |
+| Difficulty understanding a subject or progressing alone | Tutoring | Obtain personalized explanations, guided practice and feedback. |
+
+These are service categories, not media formats or confirmed live inventory. They are subject to expansion or revision. The eight study formats are complementary delivery mechanisms; an appropriate combination is chosen based on the learner's goal, scope, timeline and educational needs. Tutoring is a distinct support service, not a ninth media format; the operating model (human, AI-assisted or hybrid), availability, and terms must be established before making public promises.
+
+Public information architecture should lead with the learning need and desired outcome, then demonstrate how Almanac helps, using concrete previews and transparent scope. Do not make unverified promises about availability, exam pass rates, official affiliation, pricing or delivery. Support legitimate preparation, learning and practice, not completion of live assessments on behalf of learners.
+
+Working positioning (copy exploration, not locked): Almanac brings together structured study, practice and personalized guidance for the learning milestones that matter.
+
 ## Learner agency and a coherent multimedia curriculum
 
 **Personalization without fragmentation. Freedom without confusion.**
