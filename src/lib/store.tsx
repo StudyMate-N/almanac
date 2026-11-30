@@ -337,6 +337,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
   const saveProfile = useCallback(async (name: string, email: string) => {
     if (!token) return;
     const p = await rpc<Profile>("pilot_update_profile", { p_token: token, p_name: name, p_email: email });
+    if (activeToken.current !== token) return;
     setProfile(p);
   }, [token]);
 
