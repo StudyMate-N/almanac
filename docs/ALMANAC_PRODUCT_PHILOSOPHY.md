@@ -52,6 +52,23 @@ The founder-supplied Studio reference (2026-11-30) establishes eight planned stu
 
 Public-facing terminology may be adapted for clarity, but all eight formats must be represented in product architecture, content planning, discovery, package customization and experience-design coverage. Study notes are a Reports subtype, not an additional mandatory format. These are intended offerings, not proof that each format is currently available in production.
 
+### Almanac-facing vocabulary (design proposal)
+
+Do not copy the names or presentation of the upstream production tools into the learner-facing product. Use language that describes the learner's activity and the educational value. Keep the original eight-format mapping for production interoperability. The following names are candidates for design review, not final approved commercial terminology.
+
+| Learning purpose | Almanac-facing label | Production format |
+| --- | --- | --- |
+| Understand | Study guides | Reports |
+| Understand | Audio lessons | Audio Overview |
+| Understand | Video lessons | Video Overview |
+| Connect | Study slides | Slide deck |
+| Connect | Concept maps | Mind Map |
+| Connect | Visual summaries | Infographic |
+| Practise | Recall cards | Flashcards |
+| Practise | Practice sets | Quiz |
+
+The homepage should demonstrate a connected learning experience using a concrete subject example, rather than simply listing media types. Discovery should distinguish curated collections from custom requests, without implying unverified availability.
+
 ### Self-service guardrails
 
 - Begin with learner goals, course scope, timeline and available study time.
