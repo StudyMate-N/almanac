@@ -7,3 +7,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Almanac product philosophy
+
+Before designing, implementing or reviewing learner-facing interfaces, content, personalization, media or campaigns, read [docs/ALMANAC_PRODUCT_PHILOSOPHY.md](docs/ALMANAC_PRODUCT_PHILOSOPHY.md).
+
+**Make learning feel like an experience worth returning to, not an obligation to complete.** Apply the five experience tests (inviting, intuitive, rewarding, personal and memorable) and prioritize genuine learning value, accessibility and learner agency. Report evidence and gaps in relevant reviews; do not substitute engagement metrics or decorative polish for educational effectiveness.
