@@ -13,8 +13,8 @@ const coverFor=(id:string)=>{
  if(key.includes("ai"))return "/almanac-art/cover-practical-ai-skills.png";
  return "/almanac-art/cover-on-request.png";
 };
-export function CourseCatalog({courses}:{courses:Course[]}) {
- const [query,setQuery]=useState("");
+export function CourseCatalog({courses,initialQuery=""}:{courses:Course[];initialQuery?:string}) {
+ const [query,setQuery]=useState(initialQuery);
  const [category,setCategory]=useState<string>("All");
  const shown=useMemo(()=>{
   const q=query.trim().toLowerCase();
@@ -29,7 +29,7 @@ export function CourseCatalog({courses}:{courses:Course[]}) {
    <div className="relative mt-2">
     <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true">⌕</span>
     <input id="catalog-search" type="search" value={query} onChange={e=>setQuery(e.target.value)}
-     className="min-h-[45px] w-full rounded-xl border border-hairline bg-[#FBFAFE] py-2 pl-11 pr-4 text-[14px] outline-none focus:border-violet" placeholder="Search courses, subjects or resources…"/>
+     className="min-h-[48px] w-full rounded-xl border border-hairline bg-white py-2 pl-11 pr-4 text-[16px] outline-none focus:border-violet" placeholder="Search courses, subjects or resources…"/>
    </div>
    <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter courses">
     {categories.map(c=><button key={c} type="button" aria-pressed={category===c}
