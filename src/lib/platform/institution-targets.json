@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "updatedOn": "2026-12-01",
+  "purpose": "Internal research targets and candidate discovery metadata. Not public inventory, approved mappings, examination claims or proof of affiliation.",
+  "productionInputs": [
+    "pathophysiology",
+    "pharmacology"
+  ],
+  "defaultAvailability": "research-only",
+  "institutions": [
+    {
+      "id": "chamberlain",
+      "name": "Chamberlain University",
+      "wave": "core",
+      "degreeResearchTargets": [
+        "bsn",
+        "rn-bsn",
+        "msn",
+        "dnp"
+      ],
+      "curriculumSource": "https://www.chamberlain.edu/academic-resources/curriculum-and-catalogs",
+      "assessmentEvidenceStatus": "program-policy-research",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "rasmussen",
+      "name": "Rasmussen University",
+      "wave": "core",
+      "degreeResearchTargets": [
+        "bsn",
+        "rn-bsn",
+        "msn",
+        "dnp"
+      ],
+      "curriculumSource": "https://www.rasmussen.edu/degrees/course-catalog/",
+      "assessmentEvidenceStatus": "provisional",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "wgu",
+      "name": "Western Governors University",
+      "wave": "wave-a",
+      "degreeResearchTargets": [
+        "bsn",
+        "msn"
+      ],
+      "curriculumSource": "https://www.wgu.edu/online-nursing-health-degrees.html",
+      "assessmentEvidenceStatus": "institution-policy-research",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "uta",
+      "name": "University of Texas at Arlington",
+      "wave": "wave-a",
+      "degreeResearchTargets": [
+        "bsn",
+        "msn"
+      ],
+      "curriculumSource": "https://catalog.uta.edu/nursing/",
+      "assessmentEvidenceStatus": "program-policy-research",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "herzing",
+      "name": "Herzing University",
+      "wave": "wave-a",
+      "degreeResearchTargets": [
+        "bsn",
+        "msn"
+      ],
+      "curriculumSource": "https://www.herzing.edu/nursing-programs/online",
+      "assessmentEvidenceStatus": "institution-policy-research",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "usi",
+      "name": "University of Southern Indiana",
+      "wave": "wave-a",
+      "degreeResearchTargets": [
+        "bsn",
+        "msn"
+      ],
+      "curriculumSource": "https://www.usi.edu/academics/undergraduate/nursing-bsn",
+      "assessmentEvidenceStatus": "program-policy-research",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "vanderbilt",
+      "name": "Vanderbilt University",
+      "wave": "wave-a",
+      "degreeResearchTargets": [
+        "msn"
+      ],
+      "curriculumSource": "https://nursing.vanderbilt.edu/current-students/vusn-student-handbook/msn/",
+      "assessmentEvidenceStatus": "program-policy-research",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "arizona",
+      "name": "University of Arizona",
+      "wave": "wave-a",
+      "degreeResearchTargets": [
+        "bsn"
+      ],
+      "curriculumSource": "https://nursing.arizona.edu/resources/policies-procedures/college-nursing-benchmark-policy",
+      "assessmentEvidenceStatus": "program-policy-research",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "gcu",
+      "name": "Grand Canyon University",
+      "wave": "wave-a",
+      "degreeResearchTargets": [
+        "bsn",
+        "rn-bsn",
+        "msn",
+        "dnp"
+      ],
+      "curriculumSource": "https://www.gcu.edu/degree-programs/nursing",
+      "assessmentEvidenceStatus": "program-policy-research",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "johns-hopkins",
+      "name": "Johns Hopkins University",
+      "wave": "wave-b",
+      "degreeResearchTargets": [
+        "msn",
+        "dnp"
+      ],
+      "curriculumSource": "https://nursing.jhu.edu/programs/",
+      "assessmentEvidenceStatus": "program-policy-research",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "wsu",
+      "name": "Washington State University",
+      "wave": "wave-b",
+      "degreeResearchTargets": [
+        "bsn"
+      ],
+      "curriculumSource": "https://nursing.wsu.edu/student-policies-procedures/ati-standardized-course-exams-policy/",
+      "assessmentEvidenceStatus": "program-policy-research",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    },
+    {
+      "id": "walden",
+      "name": "Walden University",
+      "wave": "wave-b",
+      "degreeResearchTargets": [
+        "msn",
+        "dnp"
+      ],
+      "curriculumSource": "https://academics.waldenu.edu/catalog/nursing/master-science/nursing",
+      "assessmentEvidenceStatus": "unverified",
+      "availability": "research-only",
+      "approvedPackIds": [],
+      "affiliationClaimAllowed": false
+    }
+  ],
+  "candidateMappings": [
+    {
+      "institutionId": "gcu",
+      "program": "prelicensure-bsn",
+      "courseCode": "NSG-318",
+      "courseTitle": "Introduction to Pharmacology",
+      "subject": "pharmacology",
+      "level": "undergraduate",
+      "source": "https://www.gcu.edu/degree-programs/bsn-pre-licensure",
+      "mappingStatus": "candidate",
+      "examScope": null
+    },
+    {
+      "institutionId": "gcu",
+      "program": "msn-fnp",
+      "courseCode": "NUR-631",
+      "courseTitle": "Advanced Physiology and Pathophysiology",
+      "subject": "pathophysiology",
+      "level": "graduate",
+      "source": "https://www.gcu.edu/degree-programs/msn-family-nurse-practitioner",
+      "mappingStatus": "candidate",
+      "examScope": null
+    },
+    {
+      "institutionId": "gcu",
+      "program": "msn-fnp",
+      "courseCode": "NUR-635",
+      "courseTitle": "Advanced Pharmacology",
+      "subject": "pharmacology",
+      "level": "graduate",
+      "source": "https://www.gcu.edu/degree-programs/msn-family-nurse-practitioner",
+      "mappingStatus": "candidate",
+      "examScope": null
+    }
+  ],
+  "assessmentEvidence": [
+    {
+      "institutionId": "gcu",
+      "program": "prelicensure-bsn",
+      "scope": "Prelicensure exams administered on site with a proctor or faculty member",
+      "source": "https://www.gcu.edu/sites/default/files/media/documents/academics/handbook/2026-27/university-policy-handbook-fall-2026-v6.pdf#page=113",
+      "observedOn": "2026-12-01",
+      "verification": "official-pdf-text-retrieved; screenshot-unavailable",
+      "courseLevelScope": "unverified",
+      "newPolicyIntroduction": "unverified"
+    }
+  ]
+}
