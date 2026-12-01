@@ -7,11 +7,11 @@ import type {Course} from "@/content/types";
 const categories=["All","Nursing","Everyday skills","Writing"] as const;
 const coverFor=(id:string)=>{
  const key=id.toLowerCase();
- if(key.includes("patho"))return "/almanac-art/cover-pathophysiology.png";
- if(key.includes("pharm"))return "/almanac-art/cover-pharmacology.png";
+ if(key.includes("patho"))return "/almanac-art/editorial-pathophysiology.jpg";
+ if(key.includes("pharm"))return "/almanac-art/editorial-pharmacology.jpg";
  if(key.includes("editing")||key.includes("proofread"))return "/almanac-art/cover-editing-proofreading.png";
  if(key.includes("ai"))return "/almanac-art/cover-practical-ai-skills.png";
- return "/almanac-art/cover-on-request.png";
+ return "/almanac-art/editorial-learning.jpg";
 };
 export function CourseCatalog({courses,initialQuery=""}:{courses:Course[];initialQuery?:string}) {
  const [query,setQuery]=useState(initialQuery);

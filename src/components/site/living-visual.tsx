@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 const scenes=[
- {title:"Understand the mechanisms",caption:"01 / Pathophysiology",image:"/almanac-art/cover-pathophysiology.png",alt:"Editorial illustration for pathophysiology."},
- {title:"Connect knowledge to practice",caption:"02 / Pharmacology",image:"/almanac-art/cover-pharmacology.png",alt:"Editorial illustration for pharmacology."},
- {title:"Make learning your own",caption:"03 / A personal study journey",image:"/almanac-art/cover-on-request.png",alt:"Editorial illustration for a personal learning collection."},
+ {title:"Understand the mechanisms",caption:"01 / Pathophysiology",image:"/almanac-art/editorial-pathophysiology.jpg",alt:"Editorial illustration for pathophysiology."},
+ {title:"Connect knowledge to practice",caption:"02 / Pharmacology",image:"/almanac-art/editorial-pharmacology.jpg",alt:"Editorial illustration for pharmacology."},
+ {title:"Make learning your own",caption:"03 / A personal study journey",image:"/almanac-art/editorial-learning.jpg",alt:"Editorial illustration for a personal learning collection."},
 ] as const;
 export function LivingVisual(){
  const [index,setIndex]=useState(0);
@@ -28,7 +28,7 @@ export function LivingVisual(){
  const current=scenes[index];
  const move=(delta:number)=>{setPaused(true);setIndex(i=>(i+delta+scenes.length)%scenes.length)};
  return <section className="sch-visual" aria-label="Learning visual narrative" onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
-  <div className="sch-aperture"><img key={current.image} src={current.image} alt={current.alt} width={640} height={480} className="sch-scene" fetchPriority={index===0?"high":"auto"}/></div>
+  <div className="sch-aperture"><img key={current.image} src={current.image} alt={current.alt} width={480} height={360} className="sch-scene" fetchPriority={index===0?"high":"auto"}/></div>
   <div className="sch-visual-foot"><div><p className="sch-figure-label"><span aria-hidden="true"/>{current.caption}</p><p className="sch-caption">{current.title}</p></div>
   <div className="sch-motion-controls" role="group" aria-label="Visual scene controls">
    <button type="button" aria-label="Previous scene" onClick={()=>move(-1)}>‹</button>

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const cards = [
- {id:"guide",title:"Understand",format:"Study guides",description:"Start with a clear explanation.",tone:"blue"},
+ {id:"guide",title:"Understand",format:"Study guides",description:"A visual way into a complex idea.",tone:"blue"},
  {id:"recall",title:"Remember",format:"Recall cards",description:"Bring the key idea back to mind.",tone:"butter"},
  {id:"practice",title:"Apply",format:"Practice sets",description:"Test your reasoning.",tone:"blue"},
  {id:"audio",title:"Listen",format:"Audio lessons",description:"Revisit an explanation at your pace.",tone:"peach"},
@@ -14,11 +14,11 @@ const cards = [
 
 function Miniature({kind}:{kind:typeof cards[number]["id"]}){
  switch(kind){
- case "guide": return <div className="sch-mini-sheet"><span>STUDY GUIDE / 01</span><strong>Understanding a mechanism</strong><div className="sch-mini-rule"/><p>What happens?<br/>Why does it happen?</p><div className="sch-mini-lines"><i/><i/><i/></div><small>Explanation · Key concepts</small></div>;
+ case "guide": return <img className="sch-gallery-art" src="/almanac-art/editorial-pathophysiology.jpg" width={480} height={360} alt="Decorative editorial collage of living systems" loading="eager"/>;
  case "recall": return <div className="sch-mini-stack"><div className="sch-mini-sheet"><span>RECALL / PROMPT</span><strong>Can you explain the relationship?</strong><div className="sch-mini-rule"/><small>Recall before reviewing.</small></div><div className="sch-mini-recall-back"><span>REVIEW</span><b>Revisit what needs attention</b></div></div>;
  case "practice": return <div className="sch-mini-sheet"><span>APPLICATION / PRACTICE</span><strong>Which explanation fits the case?</strong><div className="sch-mini-option">○ &nbsp; Compare the evidence</div><div className="sch-mini-option">○ &nbsp; Consider the mechanism</div><small>Answer · Rationale · Review</small></div>;
  case "audio": return <div className="sch-mini-sheet"><span>AUDIO / LESSON</span><strong>Listen to the explanation</strong><div className="sch-mini-wave" aria-hidden="true">{[12,28,18,34,52,23,38,14,48,31,58,22,34,16,42,26,12].map((h,i)=><i key={i} style={{height:h}}/>)}</div><small>Chapter · Transcript</small></div>;
- case "video": return <div className="sch-mini-sheet sch-mini-video"><span>VISUAL / LESSON</span><div className="sch-mini-screen" aria-hidden="true"><i/><i/><i/></div><strong>Follow the explanation</strong><small>Segments · Captions</small></div>;
+ case "video": return <div className="sch-mini-sheet sch-mini-video"><span>VISUAL / LESSON</span><img className="sch-mini-editorial" src="/almanac-art/editorial-pharmacology.jpg" width={480} height={360} alt="" loading="lazy"/><strong>Follow the explanation</strong><small>Segments · Captions</small></div>;
  case "map": return <div className="sch-mini-sheet"><span>CONCEPT / MAP</span><strong>Trace the relationships</strong><div className="sch-mini-map"><b>Core idea</b><span aria-hidden="true">↓</span><div><b>Cause</b><b>Effect</b></div></div><small>Connections · Relationships</small></div>;
  case "slides": return <div className="sch-mini-sheet"><span>SLIDES / 01</span><strong>One idea at a time</strong><div className="sch-mini-slide"><i/><div><i/><i/><i/></div></div><small>Key idea · Illustration</small></div>;
  case "summary": return <div className="sch-mini-sheet"><span>VISUAL / SUMMARY</span><strong>The bigger picture</strong><div className="sch-mini-summary"><b>01</b><i/><b>02</b><i/><b>03</b></div><small>Review · Connect · Remember</small></div>;

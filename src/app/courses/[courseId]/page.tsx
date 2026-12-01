@@ -46,7 +46,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
               </div>
               <p className="mt-4 text-xs text-ink-muted">New learning-package orders are paused during Almanac's redesign. Existing approved learners may continue using available course materials.</p>
             </div>
-            <img src="/almanac-art/cover-pharmacology.png" alt="Advanced Pharmacology course artwork" className="aspect-[16/10] h-full w-full rounded-[16px] object-cover" />
+            <img src="/almanac-art/editorial-pharmacology.jpg" alt="Advanced Pharmacology course artwork" className="aspect-[16/10] h-full w-full rounded-[16px] object-cover" />
           </div>
         </section>
         <section id="midterm-outline" className="mt-9 rounded-[20px] border border-hairline bg-white p-6 sm:p-8">
@@ -73,7 +73,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
       <SiteFooter/>
     </div>;
   }
-  const cover = c.id.includes("pharm") ? "cover-pharmacology.png" : c.id.includes("editing") ? "cover-editing-proofreading.png" : c.id.includes("ai") ? "cover-practical-ai-skills.png" : "cover-on-request.png";
+  const cover = c.id.includes("pharm") ? "editorial-pharmacology.jpg" : c.id.includes("editing") ? "cover-editing-proofreading.png" : c.id.includes("ai") ? "cover-practical-ai-skills.png" : "editorial-learning.jpg";
 
   return (
     <div className="alm-public min-h-screen">

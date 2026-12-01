@@ -46,7 +46,7 @@
 .sch-formats span{font-size:11px;color:var(--butter)}
 .sch-subjects{display:grid;align-content:start;gap:18px}
 .sch-subjects a{display:block;border-bottom:1px solid #647184;padding-bottom:12px}
-.sch-subjects img{display:block;width:100%;aspect-ratio:2.4;object-fit:cover;border-radius:8px}
+.sch-subjects img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--ivory);border-radius:8px}
 .sch-subjects a>span{display:flex;justify-content:space-between;margin-top:10px;font-size:16px}
 .sch-closing{border-bottom:1px solid var(--rule)}
 .sch-footer{background:var(--ivory);padding-block:36px;color:var(--ink)}
@@ -98,3 +98,8 @@
 @media(max-width:850px){.sch-search-row{padding-top:16px}.sch-search{width:100%}.sch-hero{padding-top:28px}.sch-hero>.sch-visual{display:none}.sch-gallery{padding-top:22px;border-top:0;--gallery-pad:24px}.sch-gallery-head{align-items:flex-start;flex-direction:column;gap:8px}.sch-gallery-head h2{font-size:32px}.sch-gallery-controls{align-self:flex-end}.sch-gallery-card{min-height:290px}}
 @media(max-width:480px){.sch-gallery{--gallery-pad:20px;--card-width:min(270px,calc(100vw - 64px))}.sch-gallery-head{margin-bottom:12px}.sch-gallery-meta{font-size:11px}.sch-search input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.sch-gallery-rail{scroll-behavior:auto}}
+
+/* Original Living Knowledge editorial art — preserve the subject, not a decorative crop. */
+.sch-gallery-art{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:9px;background:var(--ivory)}
+.sch-mini-editorial{display:block;width:100%;height:100px;object-fit:contain;border-radius:6px;background:var(--ivory)}
+.sch-scene{object-fit:contain}

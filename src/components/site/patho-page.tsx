@@ -49,7 +49,7 @@ export function PathoPage() {
        <div className="mt-6 flex flex-wrap gap-2"><Link href="/app" className="alm-action">Open learner workspace →</Link><a href="#inside" className="alm-action alm-action-secondary">Explore the outline</a></div>
        <p className="sch-course-status mt-4 max-w-[510px] text-ink-muted">Existing approved learners retain course access. New learning orders are paused while the product is redesigned; materials remain subject to review.</p>
       </div>
-      <figure className="sch-course-art"><img src="/almanac-art/cover-pathophysiology.png" alt="Illustrative artwork for Advanced Pathophysiology" width={640} height={480}/><figcaption className="mt-2 text-xs text-ink-muted">Pathophysiology · Subject illustration</figcaption></figure>
+      <figure className="sch-course-art"><img src="/almanac-art/editorial-pathophysiology.jpg" alt="Illustrative artwork for Advanced Pathophysiology" width={480} height={360}/><figcaption className="mt-2 text-xs text-ink-muted">Pathophysiology · Subject illustration</figcaption></figure>
      </div>
     </div>
    </section>
