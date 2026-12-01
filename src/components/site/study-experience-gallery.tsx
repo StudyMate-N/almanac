@@ -2,10 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 
 const cards = [
- {id:"guide",title:"Understand",format:"Study guides",description:"Start with a clear explanation.",tone:"ivory"},
- {id:"recall",title:"Remember",format:"Recall cards",description:"Bring the key idea back to mind.",tone:"blue"},
- {id:"practice",title:"Apply",format:"Practice sets",description:"Test your reasoning.",tone:"butter"},
- {id:"audio",title:"Listen",format:"Audio lessons",description:"Revisit an explanation at your pace.",tone:"ink"},
+ {id:"guide",title:"Understand",format:"Study guides",description:"Start with a clear explanation.",tone:"blue"},
+ {id:"recall",title:"Remember",format:"Recall cards",description:"Bring the key idea back to mind.",tone:"butter"},
+ {id:"practice",title:"Apply",format:"Practice sets",description:"Test your reasoning.",tone:"blue"},
+ {id:"audio",title:"Listen",format:"Audio lessons",description:"Revisit an explanation at your pace.",tone:"peach"},
  {id:"video",title:"Watch",format:"Video lessons",description:"Follow a visual explanation.",tone:"ivory"},
  {id:"map",title:"Connect",format:"Concept maps",description:"See how the ideas relate.",tone:"butter"},
  {id:"slides",title:"Review",format:"Study slides",description:"Move through the essentials.",tone:"blue"},
