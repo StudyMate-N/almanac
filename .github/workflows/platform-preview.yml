@@ -5,6 +5,9 @@ on:
       - "src/lib/platform/**"
       - "src/lib/payments/creem-*.ts"
       - "scripts/check-platform-preview.mjs"
+      - "scripts/check-platform-preview-input.mjs"
+      - "src/app/study-plan-preview/**"
+      - "tsconfig.json"
       - "scripts/check-institution-targets.mjs"
       - "scripts/check-creem-payment-contract.mjs"
       - "learning-experience/media-manifest.schema.json"
@@ -22,5 +25,6 @@ jobs:
           node-version: "22"
       - run: node scripts/check-institution-targets.mjs
       - run: node --experimental-strip-types scripts/check-platform-preview.mjs
+      - run: node --experimental-strip-types scripts/check-platform-preview-input.mjs
       - run: node learning-experience/prototypes/media-manifest-gate.mjs
       - run: node --experimental-strip-types scripts/check-creem-payment-contract.mjs
