@@ -4,6 +4,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import "./almanac-public.css";
 import "./almanac-workspace.css";
+import "./scholarship-system.css";
 
 export const metadata: Metadata = {
   title: {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   },
   description:
     "Almanac brings learning modules, clear lessons, video overviews, exam practice, flashcards, schedules and progress into one place. Browse courses or request a personalized learning companion.",
-  icons: { icon: "/almanac-art/favicon.svg" },
+  icons: { icon: "/almanac-art/waypoint.svg" },
   openGraph: {
     type: "website",
     siteName: "Almanac",
@@ -23,7 +24,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#5b3df5",
+  themeColor: "#F8F5EB",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
