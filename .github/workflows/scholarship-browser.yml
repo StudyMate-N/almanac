@@ -1,0 +1,49 @@
+name: Contemporary Scholarship visual regression
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "public/almanac-art/**"
+      - "package*.json"
+      - "scripts/check-scholarship-browser.mjs"
+      - ".github/workflows/scholarship-browser.yml"
+permissions:
+  contents: read
+concurrency:
+  group: scholarship-browser-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --prefix /tmp/almanac-browser --no-package-lock --no-audit --no-fund playwright@1.57.0
+      - run: /tmp/almanac-browser/node_modules/.bin/playwright install --with-deps chromium
+      - run: node scripts/check-scholarship-browser.mjs
+        env:
+          ALMANAC_PLAYWRIGHT_MODULE: file:///tmp/almanac-browser/node_modules/playwright/index.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scholarship-visual-evidence
+          path: visual-evidence/
+          if-no-files-found: ignore
+  font-lock-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Resolve approved self-hosted font packages in disposable CI checkout
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-exact --no-audit --no-fund @fontsource-variable/newsreader @fontsource-variable/instrument-sans @fontsource-variable/source-sans-3
+          node -e 'const l=require("./package-lock.json");for(const n of ["newsreader","instrument-sans","source-sans-3"]){const k="@fontsource-variable/"+n;console.log("FONT_LOCK "+JSON.stringify({name:k,version:l.packages[""].dependencies[k],entry:l.packages["node_modules/"+k]}))}'
