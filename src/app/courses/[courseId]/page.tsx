@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { PathoPage } from "@/components/site/patho-page";
 import { courseById, courses } from "@/content/course";
+import { courseArtworkFor } from "@/content/course-artwork";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => courses.map((c) => ({ courseId: c.id }));
@@ -46,7 +47,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
               </div>
               <p className="mt-4 text-xs text-ink-muted">New learning-package orders are paused during Almanac's redesign. Existing approved learners may continue using available course materials.</p>
             </div>
-            <img src="/almanac-art/editorial-pharmacology.jpg" alt="Advanced Pharmacology course artwork" className="aspect-[16/10] h-full w-full rounded-[16px] object-cover" />
+            <img data-course-art={c.id} src={courseArtworkFor(c.id)} width={480} height={360} alt="Advanced Pharmacology course artwork" className="aspect-[4/3] h-full w-full rounded-[16px] bg-mist object-contain" />
           </div>
         </section>
         <section id="midterm-outline" className="mt-9 rounded-[20px] border border-hairline bg-white p-6 sm:p-8">
@@ -73,7 +74,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
       <SiteFooter/>
     </div>;
   }
-  const cover = c.id.includes("pharm") ? "editorial-pharmacology.jpg" : c.id.includes("editing") ? "cover-editing-proofreading.png" : c.id.includes("ai") ? "cover-practical-ai-skills.png" : "editorial-learning.jpg";
+  const cover = courseArtworkFor(c.id);
 
   return (
     <div className="alm-public min-h-screen">
@@ -95,8 +96,8 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
               <Link href={`/request?course=${encodeURIComponent(c.id)}`} className="alm-action mt-6">Read product update →</Link>
               <p className="mt-4 text-[12px] text-ink-muted">Existing approved learners retain their access. No new payment or order can be initiated through the retired checkout.</p>
             </div>
-            <div className="alm-course-media relative aspect-[16/10] border border-hairline">
-              <img src={`/almanac-art/${cover}`} alt={`${c.title} course artwork`} className="h-full w-full object-cover" />
+            <div className="alm-course-media relative aspect-[4/3] border border-hairline">
+              {cover&&<img data-course-art={c.id} src={cover} width={480} height={360} alt={`${c.title} course artwork`} className="h-full w-full object-contain" />}
             </div>
           </div>
         </section>

@@ -5,6 +5,7 @@ import {FORMAT_TINT} from "@/components/study-formats-view";
 import {publicCourseFormats,publicSectionsInside} from "@/lib/format-data";
 import type {FormatId} from "@/lib/study-formats";
 import { FORMATS } from "@/lib/platform/preview-plan";
+import { courseArtworkFor } from "@/content/course-artwork";
 
 const TILE_CYCLE:FormatId[]=["read","watch","practise","remember","see","listen","rehearse"];
 const plural=(n:number,one:string,many=`${one}s`)=>`${n} ${n===1?one:many}`;
@@ -49,7 +50,7 @@ export function PathoPage() {
        <div className="mt-6 flex flex-wrap gap-2"><Link href="/app" className="alm-action">Open learner workspace →</Link><a href="#inside" className="alm-action alm-action-secondary">Explore the outline</a></div>
        <p className="sch-course-status mt-4 max-w-[510px] text-ink-muted">Existing approved learners retain course access. New learning orders are paused while the product is redesigned; materials remain subject to review.</p>
       </div>
-      <figure className="sch-course-art"><img src="/almanac-art/editorial-pathophysiology.jpg" alt="Illustrative artwork for Advanced Pathophysiology" width={480} height={360}/><figcaption className="mt-2 text-xs text-ink-muted">Pathophysiology · Subject illustration</figcaption></figure>
+      <figure className="sch-course-art"><img data-course-art="advanced-pathophysiology" src={courseArtworkFor("advanced-pathophysiology")} alt="Illustrative artwork for Advanced Pathophysiology" width={480} height={360}/><figcaption className="mt-2 text-xs text-ink-muted">Pathophysiology · Subject illustration</figcaption></figure>
      </div>
     </div>
    </section>

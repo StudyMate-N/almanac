@@ -3,16 +3,9 @@
 import {useMemo,useState} from "react";
 import Link from "next/link";
 import type {Course} from "@/content/types";
+import { courseArtworkFor } from "@/content/course-artwork";
 
 const categories=["All","Nursing","Everyday skills","Writing"] as const;
-const coverFor=(id:string)=>{
- const key=id.toLowerCase();
- if(key.includes("patho"))return "/almanac-art/editorial-pathophysiology.jpg";
- if(key.includes("pharm"))return "/almanac-art/editorial-pharmacology.jpg";
- if(key.includes("editing")||key.includes("proofread"))return "/almanac-art/cover-editing-proofreading.png";
- if(key.includes("ai"))return "/almanac-art/cover-practical-ai-skills.png";
- return "/almanac-art/editorial-learning.jpg";
-};
 export function CourseCatalog({courses,initialQuery=""}:{courses:Course[];initialQuery?:string}) {
  const [query,setQuery]=useState(initialQuery);
  const [category,setCategory]=useState<string>("All");
@@ -44,9 +37,9 @@ export function CourseCatalog({courses,initialQuery=""}:{courses:Course[];initia
    </div>
    <div className="mt-4 grid gap-4 sm:grid-cols-2">
     {open.map(c=><article key={c.id} className="alm-card alm-card-hover overflow-hidden">
-     <div className="alm-course-media relative h-[205px] bg-[#E6E0F8]">
+     <div className="alm-course-media relative aspect-[4/3] bg-[#F8F5EB]">
       <div className="absolute inset-0 grid place-items-center text-[24px] font-display font-bold text-[#7A68B4]">ALMANAC · LEARN</div>
-      <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage:`url("${coverFor(c.id)}")`}}/>
+      {courseArtworkFor(c.id)&&<img data-course-art={c.id} className="absolute inset-0 h-full w-full object-contain" src={courseArtworkFor(c.id)} alt="" width={480} height={360} loading="lazy"/>}
       <span className="alm-pill alm-pill-mint absolute right-4 top-4">For existing learners</span>
      </div>
      <div className="p-5"><p className="alm-eyebrow">{c.category}</p><h3 className="mt-2 text-[23px] font-bold">{c.title}</h3>
@@ -61,14 +54,14 @@ export function CourseCatalog({courses,initialQuery=""}:{courses:Course[];initia
    <p className="mt-2 max-w-[640px] text-[14px] text-ink-body">These topics are part of our evolving learning catalog. New custom learning orders are temporarily paused while the experience is rebuilt.</p>
    <div className="mt-5 grid gap-4 sm:grid-cols-2">
     {requested.map(c=><article key={c.id} className="alm-card alm-card-hover overflow-hidden">
-     <div className="alm-course-media relative h-[170px] bg-[#E6E0F8]">
+     <div className="alm-course-media relative aspect-[4/3] bg-[#F8F5EB]">
       <div className="absolute inset-0 grid place-items-center font-display text-[20px] text-[#8277B0]">Learning, prepared to order</div>
-      <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage:`url("${coverFor(c.id)}")`}}/>
+      {courseArtworkFor(c.id)&&<img data-course-art={c.id} className="absolute inset-0 h-full w-full object-contain" src={courseArtworkFor(c.id)} alt="" width={480} height={360} loading="lazy"/>}
      </div>
      <div className="p-5"><p className="alm-eyebrow">{c.category} · In development</p>
       <h3 className="mt-2 text-[20px] font-bold">{c.title}</h3>
       <p className="mt-2 text-[13.5px] text-ink-body">{c.blurb}</p>
-      <Link href={`/request?course=${encodeURIComponent(c.id)}`} className="alm-action mt-4">Read product update →</Link>
+      <Link href={`/courses/${c.id}`} className="alm-action mt-4">Explore planned course →</Link>
      </div>
     </article>)}
    </div>

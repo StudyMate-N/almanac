@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { nursingRoadmap } from "@/content/nursing-roadmap";
+import { nursingArtwork } from "@/content/course-artwork";
 import { useAutoRail } from "./use-auto-rail";
 const prepared=[
- {id:"advanced-pathophysiology",title:"Advanced Pathophysiology",category:"Nursing · Graduate",image:"/almanac-art/editorial-pathophysiology.jpg",description:"Understand disease mechanisms and connect them to clinical reasoning.",tone:"blue",planned:false},
- {id:"advanced-pharmacology",title:"Advanced Pharmacology",category:"Nursing · Graduate",image:"/almanac-art/editorial-pharmacology.jpg",description:"Connect drug mechanisms, therapeutic decisions and medication safety.",tone:"butter",planned:false},
+ {id:"advanced-pathophysiology",title:"Advanced Pathophysiology",category:"Nursing · Graduate",image:nursingArtwork["advanced-pathophysiology"].src,description:"Understand disease mechanisms and connect them to clinical reasoning.",tone:"blue",planned:false},
+ {id:"advanced-pharmacology",title:"Advanced Pharmacology",category:"Nursing · Graduate",image:nursingArtwork["advanced-pharmacology"].src,description:"Connect drug mechanisms, therapeutic decisions and medication safety.",tone:"butter",planned:false},
 ];
-const cards=[...prepared,...nursingRoadmap.map((c,i)=>({id:c.id,title:c.title,category:c.category,description:c.blurb,image:c.id.includes("pathophysiology")?"/almanac-art/editorial-pathophysiology.jpg":c.id.includes("pharmacology")?"/almanac-art/editorial-pharmacology.jpg":"/almanac-art/editorial-learning.jpg",tone:["ivory","peach","blue","butter"][i%4],planned:true}))];
+const cards=[...prepared,...nursingRoadmap.map((c,i)=>({id:c.id,title:c.title,category:c.category,description:c.blurb,image:nursingArtwork[c.id].src,tone:["ivory","peach","blue","butter"][i%4],planned:true}))];
 export function StudyExperienceGallery(){
  const a=useAutoRail(4500);
  return <section className="sch-gallery" aria-labelledby="gallery-title" data-autoplay={a.running} onMouseEnter={()=>a.setHovered(true)} onMouseLeave={()=>a.setHovered(false)} onFocusCapture={()=>a.setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))a.setFocused(false)}}>
