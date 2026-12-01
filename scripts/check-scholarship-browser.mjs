@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdir } from "node:fs/promises";
+const {chromium}=await import(process.env.ALMANAC_PLAYWRIGHT_MODULE||"playwright");
+const port=3139, base="http://127.0.0.1:"+port;
+const child=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-p",String(port),"-H","127.0.0.1"],{env:{...process.env,CONTEXT:"deploy-preview",ALMANAC_PLATFORM_PREVIEW:"1"},stdio:"inherit"});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let browser;
+try{
+ let ready=false;for(let i=0;i<90;i++){if(child.exitCode!==null)break;try{if((await fetch(base)).ok){ready=true;break}}catch{}await sleep(300)}
+ assert.ok(ready,"Local preview failed to start");await mkdir("visual-evidence",{recursive:true});browser=await chromium.launch({headless:true});
+ for(const width of [320,390,768,1024,1440]){
+  const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,isMobile:width<600,hasTouch:width<600,reducedMotion:"reduce"});
+  // Do not call production services or collect real learner records.
+  await context.route("**/*",route=>{const u=new URL(route.request().url());return u.origin===base?route.continue():route.abort()});
+  const page=await context.newPage();
+  for(const [name,path,headline] of [["home","/","Study for what"],["catalogue","/courses","What would you like to learn?"],["patho","/courses/advanced-pathophysiology","Advanced Pathophysiology"],["pharm","/courses/advanced-pharmacology","Advanced Pharmacology"],["signin","/app","Welcome back"]]){
+   const response=await page.goto(base+path,{waitUntil:"domcontentloaded"});assert.equal(response.status(),200,name);
+   await page.locator("h1").filter({hasText:headline}).first().waitFor({timeout:15000});await page.evaluate(()=>document.fonts.ready);
+   const checks=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,scale:window.visualViewport?.scale,heading:getComputedStyle(document.querySelector("h1")).fontSize,ink:getComputedStyle(document.querySelector("h1")).color,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute("src"))}));
+   assert.ok(checks.scroll<=checks.width+1,name+" horizontal overflow at "+width+": "+JSON.stringify(checks));assert.equal(checks.width,width,name+" viewport width");
+   assert.ok(parseFloat(checks.heading)>=30,name+" tiny heading");assert.equal(checks.ink,"rgb(21, 38, 59)",name+" brand ink");assert.deepEqual(checks.broken,[],name+" broken image");
+   if(name==="patho")assert.equal(await page.locator(".sch-course-formats li").count(),8);
+   if(name==="signin"){assert.ok(await page.getByLabel("Access code").isVisible());assert.ok(await page.getByRole("button",{name:"Sign in",exact:true}).isVisible());const box=await page.getByLabel("Access code").boundingBox();assert.ok(box.height>=44);if(width<=390)assert.ok(box.width>=width-80&&box.y<550,"Sign in form too narrow or too low");}
+   if(name==="home"){const next=page.getByRole("button",{name:"Next scene"});await next.click();assert.ok(await page.getByText("02 / Pharmacology",{exact:true}).isVisible());assert.equal(await page.getByRole("button",{name:"Pause visual rotation"}).count(),0);await page.getByRole("button",{name:"Previous scene"}).click();}
+   await page.screenshot({path:"visual-evidence/"+name+"-"+width+".png",fullPage:true});console.log(name,width,JSON.stringify(checks));
+  }
+  await context.close();
+ }
+ console.log("Mobile/desktop browser smoke checks completed. Screenshot review is a separate acceptance step.");
+}finally{await browser?.close();child.kill("SIGTERM");}
