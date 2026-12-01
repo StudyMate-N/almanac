@@ -37,7 +37,7 @@ await withServer("deploy-preview","0",async()=>assert.equal((await get(route)).s
 await withServer("deploy-preview","1",async()=>{
   const catalogue=await get("/courses");assert.equal(catalogue.status,200);assert.ok(catalogue.html.includes("Shape a study plan"));
   const page=await get(route);assert.equal(page.status,200);assert.ok(page.html.includes("Shape your study plan."));assert.ok(page.html.includes("Grand Canyon University"));
-  const review=await get(route+"?"+query);assert.equal(review.status,200);assert.ok(review.html.includes("Scope not verified."));assert.ok(review.html.includes("5.3 hours"));assert.ok(review.html.includes("Checkout remains paused."));
+  const review=await get(route+"?"+query);assert.equal(review.status,200);assert.ok(review.html.includes("Scope not verified."));assert.match(review.html,/<time\b[^>]*data-study-minutes="315"[^>]*>5h 15m<\/time>/);assert.ok(review.html.includes("Checkout remains paused."));
   const changed=new URLSearchParams(query);changed.set("institution","wgu");
   assert.ok((await get(route+"?"+changed)).html.includes("Invalid or unsupported inputs"));
   changed.set("institution","gcu");changed.set("price","1");
