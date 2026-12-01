@@ -15,8 +15,11 @@
     "node": ">=20.9"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "5.3.0",
+    "@fontsource-variable/newsreader": "5.3.0",
     "@fontsource-variable/outfit": "^5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource-variable/source-sans-3": "5.3.1",
     "@fontsource-variable/source-serif-4": "^5.3.1",
     "@vercel/oidc": "4.0.9",
     "next": "16.4.6",
