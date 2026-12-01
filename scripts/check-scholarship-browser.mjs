@@ -29,5 +29,29 @@ try{
   }
   await context.close();
  }
+
+ // Actual default-motion regression: both rails advance in view without user input,
+ // then honor explicit pause. Keep separate from reduced-motion viewport checks.
+ const autoContext=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"no-preference"});
+ await autoContext.route("**/*",route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+ const autoPage=await autoContext.newPage();
+ for(const [region,rail,pause,play] of [
+  [".sch-gallery",".sch-gallery-rail","Pause course gallery","Play course gallery"],
+  [".sch-institutions",".sch-institutions-rail","Pause university strip","Play university strip"]
+ ]){
+  await autoPage.goto(base,{waitUntil:"domcontentloaded"});
+  await autoPage.locator(rail).scrollIntoViewIfNeeded();
+  await autoPage.mouse.move(0,0);
+  await autoPage.waitForFunction(sel=>document.querySelector(sel)?.getAttribute("data-autoplay")==="true",region);
+  await autoPage.waitForFunction(sel=>document.querySelector(sel).scrollLeft>30,rail,{timeout:12000});
+  await autoPage.getByRole("button",{name:pause}).click();
+  assert.ok(await autoPage.getByRole("button",{name:play}).isVisible());
+  await autoPage.waitForTimeout(900);
+  const pos=await autoPage.locator(rail).evaluate(e=>e.scrollLeft);
+  await autoPage.waitForTimeout(5000);
+  assert.ok(Math.abs(await autoPage.locator(rail).evaluate(e=>e.scrollLeft)-pos)<2,"Pause failed "+region);
+ }
+ await autoContext.close();
+ console.log("Both rails autoplay and honor explicit pause.");
  console.log("Mobile/desktop browser smoke checks completed. Screenshot review is a separate acceptance step.");
 }finally{await browser?.close();child.kill("SIGTERM");}
