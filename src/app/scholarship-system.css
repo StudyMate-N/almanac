@@ -1,9 +1,9 @@
 /* Cross-surface Contemporary Scholarship migration. Semantic roles, not per-page recoloring.
-   Font fallback is temporary until approved self-hosted assets are locked and verified. */
+   Self-hosted approved families; verify actual font loading in browser QA. */
 :root{
  --sch-ink:#15263B;--sch-paper:#FAF9F6;--sch-ivory:#F8F5EB;--sch-cobalt:#2346ED;--sch-coral:#FF6847;--sch-butter:#F9DF82;--sch-muted:#586273;--sch-rule:#D9D5C9;
- --font-display:"Newsreader","Source Serif 4 Variable",Georgia,serif;
- --font-sans:"Instrument Sans",system-ui,sans-serif;
+ --font-display:"Newsreader Variable","Source Serif 4 Variable",Georgia,serif;
+ --font-sans:"Instrument Sans Variable",system-ui,sans-serif;
  --color-ground:#FAF9F6;--color-mist:#F8F5EB;--color-track:#EDE9DF;--color-hairline:#D9D5C9;
  --color-ink:#15263B;--color-ink-body:#394858;--color-ink-muted:#586273;--color-ink-faint:#737D8A;
  --color-violet:#2346ED;--color-violet-600:#1835C4;--color-violet-700:#1835C4;--color-violet-deep:#15263B;
@@ -18,7 +18,7 @@
 }
 .alm-public h1,.alm-public h2,.alm-signin h1{font-family:var(--font-display);font-weight:400;letter-spacing:-.035em;line-height:1.08}
 .alm-public h3,.alm-public h4{font-family:var(--font-sans);font-weight:600;line-height:1.3;letter-spacing:-.02em}
-.alm-public p{font-family:"Source Sans 3",var(--font-sans)}
+.alm-public p{font-family:"Source Sans 3 Variable",var(--font-sans)}
 .alm-public .alm-gradient-hero,.alm-public .alm-gradient-lilac{background:var(--sch-paper)}
 .alm-public .alm-action{font-size:14px;font-weight:600;min-height:48px;background:var(--sch-cobalt);border-color:var(--sch-cobalt)}
 .alm-public .alm-action:hover{background:#1835C4;box-shadow:none}
