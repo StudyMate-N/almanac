@@ -66,3 +66,26 @@ const cases = [
 ];
 for (const [name,actual,expected] of cases) if(actual!==expected) throw new Error(name);
 console.log(cases.length+" synthetic checks passed");
+
+
+ // Review-only selection interface: preferences never grant access.
+ function selectMedia(records, context, preferences = {}) {
+   const eligibleRecords = Array.isArray(records) ? records.filter(a => available(a, records, context)) : [];
+   const order = {balanced:["text","quiz"],reading:["text"],video:["video","text"],audio:["audio","text"],practice:["quiz","flashcards","text"]};
+   const preferred = Object.hasOwn(order,preferences.start) ? order[preferences.start] : order.balanced;
+   const priority = preferences.lowBandwidth === true ? ["text"] : preferred;
+   const selected = priority.map(kind => eligibleRecords.find(a => a.kind === kind)).find(Boolean) ?? null;
+   return {selectedId:selected?.id ?? null, eligibleIds:eligibleRecords.map(a=>a.id), reason:!selected?"No eligible starting resource":selected.kind===preferred[0]?"Preferred format available":"Alternative starting format", preferenceFee:0};
+ }
+ const selectionCases = [
+ ["video choice",selectMedia([textAsset,video],context,{start:"video"}).selectedId,"video"],
+ ["low bandwidth",selectMedia([textAsset,video],context,{start:"video",lowBandwidth:true}).selectedId,"text"],
+ ["missing audio",selectMedia([textAsset,video],context,{start:"audio"}).selectedId,"text"],
+ ["unavailable backend",selectMedia([textAsset,video],{...context,backendVerified:false},{start:"video"}).selectedId,null],
+ ["no entitlement",selectMedia([textAsset,video],{...context,entitlements:[]},{start:"video"}).eligibleIds.length,0],
+ ["override keeps eligible set",JSON.stringify(selectMedia([textAsset,video],context,{start:"reading"}).eligibleIds),JSON.stringify(selectMedia([textAsset,video],context,{start:"video"}).eligibleIds)],
+ ["free preference",selectMedia([textAsset,video],context,{start:"audio",pace:15}).preferenceFee,0],
+ ["no unreviewed fallback",selectMedia([{...textAsset,status:"draft"},video],context,{start:"video"}).selectedId,null]
+ ];
+ for (const [name,actual,expected] of selectionCases) if(actual!==expected) throw new Error(name);
+ console.log(selectionCases.length+" synthetic selection checks passed");
