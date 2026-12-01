@@ -51,3 +51,18 @@
 .sch-auth-help summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;color:var(--sch-cobalt);font-weight:600}
 @media(max-width:850px){.sch-auth{display:block}.sch-auth-art{display:none}.sch-auth-form{align-items:flex-start;padding:40px 24px 56px}.sch-auth-mobile-logo{display:block;margin-bottom:38px}}
 @media(max-width:480px){.alm-public .alm-wrap{width:calc(100% - 40px)}.alm-public .alm-section{padding-block:40px}.sch-auth-form{padding-inline:20px;padding-top:30px}.sch-auth-mobile-logo{margin-bottom:32px}.alm-public .alm-section-title{font-size:34px}}
+
+.sch-public-header{border-bottom:1px solid var(--sch-rule);background:var(--sch-paper)}
+.sch-public-nav{width:min(1312px,calc(100% - 48px));margin-inline:auto;min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.sch-public-nav nav{display:flex;gap:26px;font-size:14px}
+.sch-public-nav nav a,.sch-public-workspace{min-height:44px;display:inline-flex;align-items:center}
+.sch-public-workspace{gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.sch-public-notice{padding:10px 20px;font-size:12px;color:var(--sch-muted);text-align:center;border-bottom:1px solid var(--sch-rule)}
+.sch-public-notice a{color:var(--sch-cobalt);text-decoration:underline;text-underline-offset:3px}
+.sch-course-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center;margin-top:24px}
+.sch-course-hero h1{font-size:clamp(38px,5vw,64px);font-weight:400;line-height:1.04}
+.sch-course-hero p:not(.alm-eyebrow){font-size:17px;line-height:1.6}
+.sch-course-hero .sch-course-status{font-size:13px!important}
+.sch-course-hero img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+@media(max-width:850px){.sch-public-nav{min-height:70px;flex-wrap:wrap;gap:0 12px}.sch-public-nav nav{order:3;flex-basis:100%;border-top:1px solid var(--sch-rule)}.sch-course-hero{grid-template-columns:1fr;gap:24px}.sch-course-hero h1{font-size:clamp(38px,8vw,50px)}}
+@media(max-width:480px){.sch-public-nav{width:calc(100% - 40px)}.sch-public-nav nav{gap:20px;font-size:13px}.sch-public-notice{font-size:12px}}
