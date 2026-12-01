@@ -1,29 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
+import Link from "next/link";
+
+// Only prepared nursing subjects in the current catalogue are featured.
+// Other courses can join once their catalogue and review records are ready.
 const cards = [
- {id:"guide",title:"Understand",format:"Study guides",description:"A visual way into a complex idea.",tone:"blue"},
- {id:"recall",title:"Remember",format:"Recall cards",description:"Bring the key idea back to mind.",tone:"butter"},
- {id:"practice",title:"Apply",format:"Practice sets",description:"Test your reasoning.",tone:"blue"},
- {id:"audio",title:"Listen",format:"Audio lessons",description:"Revisit an explanation at your pace.",tone:"peach"},
- {id:"video",title:"Watch",format:"Video lessons",description:"Follow a visual explanation.",tone:"ivory"},
- {id:"map",title:"Connect",format:"Concept maps",description:"See how the ideas relate.",tone:"butter"},
- {id:"slides",title:"Review",format:"Study slides",description:"Move through the essentials.",tone:"blue"},
- {id:"summary",title:"See the whole",format:"Visual summaries",description:"Bring the main ideas together.",tone:"ivory"},
+ {id:"advanced-pathophysiology",title:"Advanced Pathophysiology",image:"/almanac-art/editorial-pathophysiology.jpg",description:"Understand disease mechanisms and connect them to clinical reasoning.",tone:"blue"},
+ {id:"advanced-pharmacology",title:"Advanced Pharmacology",image:"/almanac-art/editorial-pharmacology.jpg",description:"Connect drug mechanisms, therapeutic decisions and medication safety.",tone:"butter"},
 ] as const;
 
-function Miniature({kind}:{kind:typeof cards[number]["id"]}){
- switch(kind){
- case "guide": return <img className="sch-gallery-art" src="/almanac-art/editorial-pathophysiology.jpg" width={480} height={360} alt="Decorative editorial collage of living systems" loading="eager"/>;
- case "recall": return <div className="sch-mini-stack"><div className="sch-mini-sheet"><span>RECALL / PROMPT</span><strong>Can you explain the relationship?</strong><div className="sch-mini-rule"/><small>Recall before reviewing.</small></div><div className="sch-mini-recall-back"><span>REVIEW</span><b>Revisit what needs attention</b></div></div>;
- case "practice": return <div className="sch-mini-sheet"><span>APPLICATION / PRACTICE</span><strong>Which explanation fits the case?</strong><div className="sch-mini-option">○ &nbsp; Compare the evidence</div><div className="sch-mini-option">○ &nbsp; Consider the mechanism</div><small>Answer · Rationale · Review</small></div>;
- case "audio": return <div className="sch-mini-sheet"><span>AUDIO / LESSON</span><strong>Listen to the explanation</strong><div className="sch-mini-wave" aria-hidden="true">{[12,28,18,34,52,23,38,14,48,31,58,22,34,16,42,26,12].map((h,i)=><i key={i} style={{height:h}}/>)}</div><small>Chapter · Transcript</small></div>;
- case "video": return <div className="sch-mini-sheet sch-mini-video"><span>VISUAL / LESSON</span><img className="sch-mini-editorial" src="/almanac-art/editorial-pharmacology.jpg" width={480} height={360} alt="" loading="lazy"/><strong>Follow the explanation</strong><small>Segments · Captions</small></div>;
- case "map": return <div className="sch-mini-sheet"><span>CONCEPT / MAP</span><strong>Trace the relationships</strong><div className="sch-mini-map"><b>Core idea</b><span aria-hidden="true">↓</span><div><b>Cause</b><b>Effect</b></div></div><small>Connections · Relationships</small></div>;
- case "slides": return <div className="sch-mini-sheet"><span>SLIDES / 01</span><strong>One idea at a time</strong><div className="sch-mini-slide"><i/><div><i/><i/><i/></div></div><small>Key idea · Illustration</small></div>;
- case "summary": return <div className="sch-mini-sheet"><span>VISUAL / SUMMARY</span><strong>The bigger picture</strong><div className="sch-mini-summary"><b>01</b><i/><b>02</b><i/><b>03</b></div><small>Review · Connect · Remember</small></div>;
- }
-}
 export function StudyExperienceGallery(){
  const rail=useRef<HTMLUListElement>(null);
  const region=useRef<HTMLElement>(null);
@@ -64,11 +50,11 @@ export function StudyExperienceGallery(){
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[active,paused,reduced,visible,focused,hovered,hidden]);
  return <section ref={region} className="sch-gallery" aria-labelledby="gallery-title" onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
-  <div className="sch-wrap sch-gallery-head"><div><p className="sch-kicker">The learning experience</p><h2 id="gallery-title">One idea. Many ways in.</h2><p className="sch-note">Illustrated format previews · not live course resources.</p></div>
-  <div className="sch-gallery-controls" role="group" aria-label="Study experience gallery controls"><button type="button" aria-label="Previous learning format" disabled={active===0} onClick={()=>go(active-1,true)}>←</button>{!reduced&&<button type="button" aria-label={paused?"Play format gallery":"Pause format gallery"} onClick={()=>setPaused(p=>!p)}>{paused?"Play":"Pause"}</button>}<button type="button" aria-label="Next learning format" disabled={active===cards.length-1} onClick={()=>go(active+1,true)}>→</button></div></div>
-  <ul ref={rail} className="sch-gallery-rail" aria-label="Eight learning formats" onPointerDown={()=>setPaused(true)} onScroll={()=>{const list=rail.current;if(!list)return;const first=list.children[0] as HTMLElement;let best=0,d=Infinity;Array.from(list.children).forEach((el,i)=>{const delta=Math.abs((el as HTMLElement).offsetLeft-first.offsetLeft-list.scrollLeft);if(delta<d){best=i;d=delta}});setActive(best)}}>
-  {cards.map((card,i)=><li className={"sch-gallery-card sch-gallery-"+card.tone} key={card.id}><div className="sch-gallery-card-head"><span>{String(i+1).padStart(2,"0")} / {card.format}</span><h3>{card.title}</h3></div><Miniature kind={card.id}/><p>{card.description}</p></li>)}
+  <div className="sch-wrap sch-gallery-head"><div><p className="sch-kicker">Your next exam</p><h2 id="gallery-title">Start your exam prep.</h2><p className="sch-note">Explore the prepared nursing subjects. Existing learners retain access.</p></div>
+  <div className="sch-gallery-controls" role="group" aria-label="Exam prep gallery controls"><button type="button" aria-label="Previous course" disabled={active===0} onClick={()=>go(active-1,true)}>←</button>{!reduced&&<button type="button" aria-label={paused?"Play course gallery":"Pause course gallery"} onClick={()=>setPaused(p=>!p)}>{paused?"Play":"Pause"}</button>}<button type="button" aria-label="Next course" disabled={active===cards.length-1} onClick={()=>go(active+1,true)}>→</button></div></div>
+  <ul ref={rail} className="sch-gallery-rail" aria-label="Exam preparation courses" onPointerDown={()=>setPaused(true)} onScroll={()=>{const list=rail.current;if(!list)return;const first=list.children[0] as HTMLElement;let best=0,d=Infinity;Array.from(list.children).forEach((el,i)=>{const delta=Math.abs((el as HTMLElement).offsetLeft-first.offsetLeft-list.scrollLeft);if(delta<d){best=i;d=delta}});setActive(best)}}>
+  {cards.map(card=><li className={"sch-gallery-card sch-gallery-"+card.tone} key={card.id} data-course={card.id}><div className="sch-gallery-card-head"><span>Nursing / Graduate</span><h3>{card.title}</h3></div><Link href={"/courses/"+card.id} className="sch-course-gallery-image" aria-label={"Explore "+card.title}><img className="sch-gallery-art" src={card.image} width={480} height={360} alt="" loading="eager"/></Link><p>{card.description}</p><Link className="sch-course-gallery-link" href={"/courses/"+card.id}>Explore course <span aria-hidden="true">→</span></Link></li>)}
   </ul>
-  <div className="sch-wrap sch-gallery-meta"><span>{String(active+1).padStart(2,"0")} / 08</span><span>Swipe or use the arrows to explore</span></div>
+  <div className="sch-wrap sch-gallery-meta"><span>{String(active+1).padStart(2,"0")} / {String(cards.length).padStart(2,"0")}</span><span>Swipe or use the arrows to explore</span></div>
  </section>;
 }

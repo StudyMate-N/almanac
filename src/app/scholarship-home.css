@@ -119,3 +119,11 @@
 .sch-institution-status{font-size:11px;line-height:1.3;color:var(--muted)}
 @media(max-width:600px){.sch-institutions{padding-block:26px 22px}.sch-institutions-head{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:10px}.sch-institutions-controls{align-self:flex-end}.sch-institutions-rail{padding-inline:20px;scroll-padding-inline:20px}.sch-institutions-rail li{flex-basis:195px;padding:12px 18px;min-height:104px}.sch-institutions-head p:not(.sch-kicker){font-size:13px}}
 @media(prefers-reduced-motion:reduce){.sch-institutions-rail{scroll-behavior:auto}}
+
+/* Course-led exam-preparation player; art belongs to the subject. */
+.sch-gallery{--card-width:clamp(310px,40vw,490px)}
+.sch-gallery-card-head h3{font-size:clamp(26px,3vw,36px);line-height:1.04;min-height:2.08em}
+.sch-course-gallery-image{display:block;border-radius:9px;overflow:hidden}
+.sch-course-gallery-link{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding-top:5px;border-top:1px solid #15263B30;color:var(--ink);font-weight:600;font-size:14px}
+.sch-course-gallery-link:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:480px){.sch-gallery{--card-width:min(300px,calc(100vw - 64px))}.sch-gallery-card-head h3{font-size:29px}}
