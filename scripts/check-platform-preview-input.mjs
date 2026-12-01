@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { previewEnabled, reviewInput } from "../src/lib/platform/preview-input.ts";
 const schools=[{id:"gcu",name:"Grand Canyon University",availability:"research-only",affiliationClaimAllowed:false}];
+const candidates=[{institutionId:"gcu",courseCode:"NUR-635",subject:"pharmacology",level:"graduate",mappingStatus:"candidate"}];
 const q={review:"1",institution:"gcu",subject:"pharmacology",level:"graduate",assessment:"midterm",course:"NUR-635",days:"7",minutes:"45",format:["guide","recall","practice"],sku:"EXAM_FOCUS"};
 assert.equal(previewEnabled({}),false);
 assert.equal(previewEnabled({ALMANAC_PLATFORM_PREVIEW:"1",CONTEXT:"production",NODE_ENV:"development"}),false);
@@ -8,9 +9,9 @@ assert.equal(previewEnabled({ALMANAC_PLATFORM_PREVIEW:"1",NODE_ENV:"production"}
 assert.equal(previewEnabled({ALMANAC_PLATFORM_PREVIEW:"1",CONTEXT:"deploy-preview"}),true);
 assert.equal(previewEnabled({ALMANAC_PLATFORM_PREVIEW:"1",CONTEXT:"branch-deploy"}),true);
 assert.equal(previewEnabled({ALMANAC_PLATFORM_PREVIEW:"1",NODE_ENV:"development"}),true);
-assert.equal(reviewInput({},schools).state,"start");
-const r=reviewInput(q,schools);
+assert.equal(reviewInput({},schools,candidates).state,"start");
+const r=reviewInput(q,schools,candidates);
 assert.equal(r.state,"review");assert.equal(r.result.availableStudyMinutes,315);assert.equal(r.result.scopeVerified,false);assert.equal(r.result.quote.amountMinor,2900);assert.equal(r.result.checkoutEnabled,false);assert.equal(r.result.entitlementGranted,false);
-for(const patch of [{price:"1"},{scope:"verified"},{institution:["gcu","other"]},{format:[]},{format:["guide","guide"]},{days:"7.5"},{days:"0"},{minutes:"481"},{course:"private data"},{sku:"__proto__"},{subject:"other"},{review:["1","1"]}])assert.equal(reviewInput({...q,...patch},schools).state,"invalid",JSON.stringify(patch));
-assert.equal(reviewInput({...q,course:""},schools).state,"review");
+for(const patch of [{price:"1"},{scope:"verified"},{institution:["gcu","other"]},{format:[]},{format:["guide","guide"]},{days:"7.5"},{days:"0"},{minutes:"481"},{course:"private data"},{course:"NUR-999"},{level:"undergraduate"},{sku:"__proto__"},{subject:"other"},{review:["1","1"]}])assert.equal(reviewInput({...q,...patch},schools,candidates).state,"invalid",JSON.stringify(patch));
+assert.equal(reviewInput({...q,course:""},schools,candidates).state,"review");
 console.log("Preview input, safety and environment gate checks passed.");
