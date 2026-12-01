@@ -1,9 +1,8 @@
 /* Contemporary Scholarship homepage candidate. Scoped; existing workspace untouched.
-   Exact Newsreader, Instrument Sans and Source Sans 3 font integration remains a gate.
-   Existing self-hosted Source Serif 4 is the transitional editorial fallback. */
-.sch-home{--ink:#15263B;--paper:#FAF9F6;--ivory:#F8F5EB;--cobalt:#2346ED;--coral:#FF6847;--butter:#F9DF82;--muted:#586273;--rule:#D9D5C9;background:var(--paper);color:var(--ink);font-family:"Instrument Sans",system-ui,sans-serif;line-height:1.5;min-height:100vh}
+   Approved self-hosted variable fonts; browser verification remains a gate. */
+.sch-home{--ink:#15263B;--paper:#FAF9F6;--ivory:#F8F5EB;--cobalt:#2346ED;--coral:#FF6847;--butter:#F9DF82;--muted:#586273;--rule:#D9D5C9;background:var(--paper);color:var(--ink);font-family:"Instrument Sans Variable",system-ui,sans-serif;line-height:1.5;min-height:100vh}
 .sch-wrap{width:min(1312px,calc(100% - 48px));margin-inline:auto}
-.sch-home h1,.sch-home h2{font-family:"Newsreader","Source Serif 4 Variable",Georgia,serif;font-weight:400;letter-spacing:-.045em;line-height:1.04}
+.sch-home h1,.sch-home h2{font-family:"Newsreader Variable","Source Serif 4 Variable",Georgia,serif;font-weight:400;letter-spacing:-.045em;line-height:1.04}
 .sch-home h3{font-size:clamp(19px,2vw,24px);line-height:1.2;font-weight:600;letter-spacing:-.025em}
 .sch-home a:focus-visible,.sch-home button:focus-visible{outline:3px solid var(--cobalt);outline-offset:4px}
 .sch-header{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--rule)}
@@ -14,7 +13,7 @@
 .sch-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center;padding-block:48px 38px}
 .sch-kicker{font-size:11px;font-weight:650;letter-spacing:.13em;text-transform:uppercase;color:var(--cobalt);line-height:1.5}
 .sch-hero h1{font-size:clamp(44px,5.8vw,80px);margin-top:15px}
-.sch-lead,.sch-section-intro{font-family:"Source Sans 3",system-ui,sans-serif;color:var(--muted);font-size:clamp(17px,1.65vw,22px);line-height:1.58;max-width:52ch;margin-top:22px}
+.sch-lead,.sch-section-intro{font-family:"Source Sans 3 Variable",system-ui,sans-serif;color:var(--muted);font-size:clamp(17px,1.65vw,22px);line-height:1.58;max-width:52ch;margin-top:22px}
 .sch-primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:12px 23px;margin-top:26px;background:var(--cobalt);color:#fff;border-radius:999px;font-size:15px;font-weight:600}
 .sch-primary:hover{background:#1835C4}
 .sch-note{color:var(--muted);font-size:13px;line-height:1.5;margin-top:12px}
