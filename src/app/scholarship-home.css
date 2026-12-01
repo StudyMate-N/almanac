@@ -127,3 +127,30 @@
 .sch-course-gallery-link{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding-top:5px;border-top:1px solid #15263B30;color:var(--ink);font-weight:600;font-size:14px}
 .sch-course-gallery-link:hover{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:480px){.sch-gallery{--card-width:min(300px,calc(100vw - 64px))}.sch-gallery-card-head h3{font-size:29px}}
+
+/* Equal card geometry and image aperture at each breakpoint; motion remains local. */
+.sch-gallery{--card-width:clamp(280px,31vw,390px)}
+.sch-gallery-rail{align-items:stretch}
+.sch-gallery-card{box-sizing:border-box;border:1px solid transparent;display:grid;grid-template-rows:76px auto minmax(64px,auto) minmax(30px,auto) 44px;gap:12px;align-content:start}
+.sch-gallery-ivory{border-color:var(--rule)}
+.sch-gallery-card-head h3{font-size:clamp(25px,2.5vw,32px);line-height:1.04;min-height:0}
+.sch-gallery-card>p{margin:0}
+.sch-course-gallery-image{aspect-ratio:4/3}
+.sch-gallery-art{width:100%;height:100%;aspect-ratio:4/3;object-fit:contain}
+.sch-course-state{font-size:11px;color:var(--muted);line-height:1.35}
+.sch-institutions-rail{position:relative}
+.sch-institutions-rail li{box-sizing:border-box;flex:0 0 224px;min-height:116px;padding:12px 18px;align-items:center;text-align:center;justify-content:center}
+.sch-institutions-rail li:first-child{padding-left:18px}
+.sch-institution-mark{width:100%;height:72px;display:grid;place-items:center}
+.sch-institution-mark img{width:100%;height:100%;object-fit:contain}
+.sch-institution-name{font-size:23px;line-height:1.08;max-width:100%}
+.sch-institutions-controls .sch-strip-toggle{width:auto;min-width:56px;padding:0 10px;font-size:13px}
+.sch-voices{border-top:1px solid var(--rule)}
+.sch-voices-empty{border-left:2px solid var(--coral);padding:14px 20px;margin-top:24px;max-width:66ch;color:var(--muted)}
+.sch-voices-empty a{display:inline-flex;align-items:center;min-height:44px;gap:8px;color:var(--cobalt);font-size:14px;font-weight:600}
+.sch-testimonial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;margin-top:28px}
+.sch-testimonial{padding:24px;background:var(--ivory);border:1px solid var(--rule);border-radius:12px}
+.sch-testimonial blockquote{font:400 24px/1.35 "Newsreader Variable",Georgia,serif}
+.sch-testimonial figcaption{font-size:14px;font-weight:600;margin-top:20px}
+.sch-testimonial figcaption span{display:block;font-weight:400;color:var(--muted)}
+@media(max-width:480px){.sch-gallery{--card-width:min(290px,calc(100vw - 64px))}.sch-gallery-card-head h3{font-size:27px}.sch-gallery-card{grid-template-rows:76px auto minmax(64px,auto) minmax(30px,auto) 44px}.sch-institutions-rail li{flex-basis:200px}}

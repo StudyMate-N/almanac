@@ -4,6 +4,7 @@
  * course; its course player content lives in ./patho.
  */
 import { patho } from "./patho";
+import { nursingRoadmap } from "./nursing-roadmap";
 import { IMAGE_BYTES } from "./patho/image-sizes";
 import type { Card, CaseStudy, Course, Lesson, Module, Question } from "./types";
 
@@ -55,6 +56,7 @@ export const courses: Course[] = [
     tone: "sky",
     reviewer: "expert",
   },
+  ...nursingRoadmap,
 ];
 export const openCourses = courses.filter((c) => c.status === "open");
 export const comingCourses = courses.filter((c) => c.status === "coming");

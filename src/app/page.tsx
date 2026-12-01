@@ -4,6 +4,7 @@ import "./scholarship-home.css";
 import { LivingVisual } from "@/components/site/living-visual";
 import { StudyExperienceGallery } from "@/components/site/study-experience-gallery";
 import { InstitutionStrip } from "@/components/site/institution-strip";
+import { LearnerVoices } from "@/components/site/learner-voices";
 import { ALMANAC_SUPPORT_EMAIL } from "@/lib/almanac-contact";
 
 const pathways=[
@@ -33,6 +34,7 @@ export default function Home(){
     <div><p className="sch-kicker">02 / The learning experience</p><h2>One subject.<br/>More ways to understand.</h2><p className="sch-section-intro">A connected collection of explanations, visual learning and practice, organized around the same learning objectives.</p><p className="sch-note">These are the intended format families. Actual availability varies by reviewed course and resource.</p><div className="sch-formats">{formats.map((f,i)=><div key={f}><span>{String(i+1).padStart(2,"0")}</span>{f}</div>)}</div></div>
     <div className="sch-subjects"><p className="sch-kicker">Explore the initial subjects</p><Link href="/courses/advanced-pathophysiology"><img src="/almanac-art/editorial-pathophysiology.jpg" alt="" width={480} height={360} loading="lazy"/><span>Advanced Pathophysiology <span aria-hidden="true">→</span></span></Link><Link href="/courses/advanced-pharmacology"><img src="/almanac-art/editorial-pharmacology.jpg" alt="" width={480} height={360} loading="lazy"/><span>Advanced Pharmacology <span aria-hidden="true">→</span></span></Link></div>
    </div></section>
+   <LearnerVoices/>
    <section className="sch-wrap sch-section sch-closing"><p className="sch-kicker">03 / Begin with clarity</p><h2>The plan follows you.<br/>Not the other way around.</h2><p className="sch-section-intro">Explore the current course outlines and study options. New purchases are not available yet.</p><Link href="/courses" className="sch-primary">Explore the catalogue <span aria-hidden="true">→</span></Link></section>
   </main>
   <footer className="sch-footer"><div className="sch-wrap"><p className="sch-footer-title">Almanac.</p><p>Learning, organized around you.</p><nav aria-label="Footer"><Link href="/courses">Courses</Link><Link href="/how-it-works">How it works</Link><Link href="/help">Help</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href={`mailto:${ALMANAC_SUPPORT_EMAIL}`}>Contact</a></nav><small>Independent learning support. Not affiliated with any school or publisher.</small></div></footer>
