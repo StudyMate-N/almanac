@@ -51,32 +51,21 @@ function SignIn() {
     }
   };
 
-  const field = "h-12 w-full rounded-[12px] border border-[#D9D2F3] bg-white px-4 text-base outline-none focus:border-violet focus:ring-2 focus:ring-violet/15";
-  const points = ["Your course, plan and practice in one place", "Questions reviewed by registered nurses", "A coach who answers your questions"];
+  const field = "sch-auth-field";
   return (
-    <main className="alm-signin grid min-h-dvh bg-white lg:grid-cols-2">
-      {/* Design 13a: art panel on the left (desktop only), the form on the right. */}
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-[#F7F6FB] p-14 lg:flex" aria-hidden="true">
+    <main className="alm-signin sch-auth">
+      <section className="sch-auth-art" aria-label="Almanac learning">
         <Logo />
-        <div className="absolute inset-0 m-auto h-[62%] w-[78%] rounded-full bg-[radial-gradient(closest-side,#ECE7FF,rgba(236,231,255,0))]" />
-        <div className="relative mx-auto aspect-square w-full max-w-[460px] bg-[url('/almanac-art/hero-still-life.png')] bg-contain bg-center bg-no-repeat" />
-        <ul className="relative flex flex-col gap-3 text-[15px] text-ink-body">
-          {points.map((t) => (
-            <li key={t} className="flex items-center gap-3">
-              <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-mint text-[11px] font-extrabold text-correct">✓</span>
-              {t}
-            </li>
-          ))}
-        </ul>
+        <img src="/almanac-art/hero-still-life.png" alt="" width={460} height={460}/>
+        <p>A clearer way to learn.</p>
       </section>
-      <section className="flex flex-col justify-center px-5 py-10 sm:px-10 lg:bg-white">
-        <div className="mx-auto flex w-full max-w-[420px] flex-col gap-6">
-          <span className="lg:hidden">
-            <Logo />
-          </span>
+      <section className="sch-auth-form">
+        <div className="sch-auth-form-inner flex flex-col gap-6">
+          <div className="sch-auth-mobile-logo"><Logo /></div>
           <div>
-            <h1 className="font-display text-[32px] leading-[1.05] font-bold tracking-[-.04em] sm:text-[40px]">Welcome back</h1>
-            <p className="mt-2 text-[15px] text-ink-body">Enter the access code sent by Almanac after your paid enrollment is approved. This includes enrollments paid directly or outside Almanac. Your progress follows you across devices.</p>
+            <p className="mb-3 text-xs font-semibold tracking-widest uppercase text-violet-700">Your learning space</p>
+            <h1 className="font-display leading-tight">Welcome back</h1>
+            <p className="mt-2 text-[15px] text-ink-body">Enter your approved access code to return to your course, study plan and progress. Codes are issued after approved enrollment, including payments made outside Almanac.</p>
           </div>
           <form onSubmit={submit} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5 text-[13.5px] font-bold">
@@ -100,11 +89,11 @@ function SignIn() {
                 {error}
               </p>
             )}
-            <button disabled={busy} className="mt-1 h-[50px] rounded-[12px] bg-violet font-bold text-white hover:bg-[#4A2DE6] disabled:bg-[#A99BF0]">
+            <button disabled={busy} className="sch-auth-submit mt-1">
               {busy ? "Signing in…" : "Sign in"}
             </button>
           </form>
-          <details className="group border-t border-[#EEEBF7] pt-4">
+          <details className="sch-auth-help group">
             <summary className="flex cursor-pointer list-none items-center justify-between text-[14.5px] font-bold text-violet-700 [&::-webkit-details-marker]:hidden">
               Can&apos;t sign in?<span className="text-[18px] leading-none group-open:hidden">+</span><span className="hidden text-[18px] leading-none group-open:inline">–</span>
             </summary>
