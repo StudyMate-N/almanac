@@ -11,14 +11,14 @@ const labels: Record<(typeof FORMATS)[number],string> = {
   "concept-map":"Concept maps", "visual-summary":"Visual summaries", recall:"Recall cards", practice:"Practice sets",
 };
 const offers: Record<PreviewSku,string> = {EXAM_FOCUS:"Exam Focus",EXAM_PLUS:"Exam Plus",COURSE_PAIR:"Midterm & final"};
-const schools: Institution[] = registry.institutions.map(i=>({id:i.id,name:i.name,availability:"research-only",affiliationClaimAllowed:false}));
+const schools: Institution[] = registry.institutions.filter(i=>i.availability==="research-only"&&i.affiliationClaimAllowed===false&&i.approvedPackIds.length===0).map(i=>({id:i.id,name:i.name,availability:"research-only",affiliationClaimAllowed:false}));
 const defaults: PreviewGoal = {institutionId:"gcu",subject:"pharmacology",level:"graduate",assessment:"midterm",courseCode:"unspecified",daysUntilExam:7,minutesPerDay:45,formats:["guide","recall","practice"],sku:"EXAM_FOCUS"};
 const field="min-h-12 w-full rounded-xl border border-hairline bg-white px-3 py-2 text-[16px] text-ink focus-visible:outline-2";
 const money=(n:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n/100);
 export default async function StudyPlanPreview({searchParams}:{searchParams:Promise<Query>}) {
   const q=await searchParams;
   if (!previewEnabled({ALMANAC_PLATFORM_PREVIEW:process.env.ALMANAC_PLATFORM_PREVIEW,CONTEXT:process.env.CONTEXT,NODE_ENV:process.env.NODE_ENV})) notFound();
-  const state=reviewInput(q,schools);
+  const state=reviewInput(q,schools,registry.candidateMappings);
   const goal=state.state==="review"?state.goal:defaults;
   return <div className="alm-public min-h-screen"><SiteHeader/><main className="mx-auto max-w-[1100px] px-4 pb-20 pt-10 sm:px-6">
     <p className="alm-eyebrow">Learning, organized around you</p>
@@ -36,7 +36,7 @@ export default async function StudyPlanPreview({searchParams}:{searchParams:Prom
             <label className="block space-y-2"><span className="font-semibold">Subject</span><select name="subject" className={field} defaultValue={goal.subject}><option value="pathophysiology">Pathophysiology</option><option value="pharmacology">Pharmacology</option></select></label>
             <label className="block space-y-2"><span className="font-semibold">Level</span><select name="level" className={field} defaultValue={goal.level}><option value="undergraduate">Undergraduate</option><option value="graduate">Graduate</option></select></label>
           </div>
-          <label className="block space-y-2"><span className="font-semibold">Course code (optional)</span><input name="course" className={field} maxLength={40} pattern="[A-Za-z0-9][A-Za-z0-9._-]*" defaultValue={goal.courseCode==="unspecified"?"":goal.courseCode} placeholder="e.g. NUR-635" aria-describedby="course-help"/><span id="course-help" className="block text-sm text-ink-muted">Course identifier only; do not enter a name, student ID or private details.</span></label>
+          <label className="block space-y-2"><span className="font-semibold">Course code (optional)</span><select name="course" className={field} defaultValue={goal.courseCode} aria-describedby="course-help"><option value="unspecified">Not mapped yet / not sure</option>{registry.candidateMappings.map(c=><option key={c.institutionId+":"+c.courseCode} value={c.courseCode}>{c.courseCode} · {c.courseTitle} ({schools.find(s=>s.id===c.institutionId)?.name})</option>)}</select><span id="course-help" className="block text-sm text-ink-muted">Candidate course mappings only. Select a matching institution, subject and level, or leave unmapped.</span></label>
           <label className="block space-y-2"><span className="font-semibold">Assessment</span><select name="assessment" className={field} defaultValue={goal.assessment}>{[["midterm","Midterm"],["final","Final"],["unit","Unit exam"],["competency","Competency assessment"],["benchmark","Benchmark"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
         </section>
         <section className="alm-card space-y-4 p-5 sm:p-6">
