@@ -3,6 +3,7 @@ import "@fontsource-variable/source-serif-4";
 import "./scholarship-home.css";
 import { LivingVisual } from "@/components/site/living-visual";
 import { StudyExperienceGallery } from "@/components/site/study-experience-gallery";
+import { InstitutionStrip } from "@/components/site/institution-strip";
 import { ALMANAC_SUPPORT_EMAIL } from "@/lib/almanac-contact";
 
 const pathways=[
@@ -23,6 +24,7 @@ export default function Home(){
     <LivingVisual/>
    </section>
    <StudyExperienceGallery/>
+   <InstitutionStrip/>
    <aside className="sch-wrap sch-status" aria-label="Current availability"><p><strong>Existing learners retain access.</strong> New orders are paused. <Link href="/request">Product update →</Link></p></aside>
    <section className="sch-wrap sch-section" aria-labelledby="goals-title"><p className="sch-kicker">01 / Your next milestone</p><h2 id="goals-title">Every goal deserves a way forward.</h2><p className="sch-section-intro">Start with the outcome that matters to you.</p>
     <div className="sch-pathways">{pathways.map(([n,title,desc,href,label])=><article key={n}><p className="sch-index">{n}</p><h3>{title}</h3><p>{desc}</p><Link href={href}>{label} <span aria-hidden="true">→</span></Link></article>)}</div>
