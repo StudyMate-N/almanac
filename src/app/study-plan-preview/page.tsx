@@ -14,6 +14,7 @@ const offers: Record<PreviewSku,string> = {EXAM_FOCUS:"Exam Focus",EXAM_PLUS:"Ex
 const schools: Institution[] = registry.institutions.filter(i=>i.availability==="research-only"&&i.affiliationClaimAllowed===false&&i.approvedPackIds.length===0).map(i=>({id:i.id,name:i.name,availability:"research-only",affiliationClaimAllowed:false}));
 const defaults: PreviewGoal = {institutionId:"gcu",subject:"pharmacology",level:"graduate",assessment:"midterm",courseCode:"unspecified",daysUntilExam:7,minutesPerDay:45,formats:["guide","recall","practice"],sku:"EXAM_FOCUS"};
 const field="min-h-12 w-full rounded-xl border border-hairline bg-white px-3 py-2 text-[16px] text-ink focus-visible:outline-2";
+const studyDuration=(n:number)=>`${Math.floor(n/60)}h ${String(n%60).padStart(2,"0")}m`;
 const money=(n:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n/100);
 export default async function StudyPlanPreview({searchParams}:{searchParams:Promise<Query>}) {
   const q=await searchParams;
@@ -54,7 +55,7 @@ export default async function StudyPlanPreview({searchParams}:{searchParams:Prom
         <h2 id="review-heading" className="font-display text-2xl">Your plan preview</h2>
         {state.state==="review"?<div className="mt-4 space-y-4">
           <p className="text-ink-body">{schools.find(s=>s.id===goal.institutionId)?.name} · {goal.level} · {goal.subject}</p>
-          <p className="font-display text-3xl">{(state.result.availableStudyMinutes/60).toFixed(1)} hours <span className="text-sm font-normal text-ink-muted">study capacity</span></p>
+          <p className="font-display text-3xl"><time data-study-minutes={state.result.availableStudyMinutes} dateTime={`PT${state.result.availableStudyMinutes}M`}>{studyDuration(state.result.availableStudyMinutes)}</time> <span className="text-sm font-normal text-ink-muted">study capacity</span></p>
           <p className="rounded-xl border border-hairline p-3 text-sm"><strong>Scope not verified.</strong> This preview cannot confirm exam coverage or resource availability.</p>
           <ul className="space-y-2 text-sm">{state.result.formats.filter(f=>f.selected).map(f=><li key={f.format} className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-2"><span>{labels[f.format]}</span><span className="text-ink-muted">Not verified</span></li>)}</ul>
           <div className="space-y-2 text-sm text-ink-body">{state.result.warnings.map(w=><p key={w}>{w}</p>)}</div>
