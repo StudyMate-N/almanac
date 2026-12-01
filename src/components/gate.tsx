@@ -14,8 +14,8 @@ export function Gate({ children }: { children: React.ReactNode }) {
   if (status === "loading")
     return (
       <div className="min-h-dvh bg-ground px-4 pt-5 sm:px-6 lg:p-6" aria-busy="true" aria-label="Loading your plan">
-        <div className="mx-auto flex max-w-[1360px] gap-6 opacity-0 motion-safe:animate-[fade-in_300ms_ease-out_200ms_forwards] motion-reduce:opacity-100">
-          <div className="hidden h-[calc(100dvh-48px)] w-[240px] flex-none rounded-tile bg-surface lg:block" />
+        <div className="mx-auto flex max-w-[var(--alm-content-width)] alm-grid-gap opacity-0 motion-safe:animate-[fade-in_300ms_ease-out_200ms_forwards] motion-reduce:opacity-100">
+          <div className="hidden h-[calc(100dvh-48px)] alm-workspace-sidebar flex-none rounded-tile bg-surface lg:block" />
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <div className="h-9 w-48 rounded-full bg-track" />
             <div className="h-[200px] rounded-tile bg-violet-200/60" />
@@ -60,14 +60,14 @@ function SignIn() {
         <p>A clearer way to learn.</p>
       </section>
       <section className="sch-auth-form">
-        <div className="sch-auth-form-inner flex flex-col gap-6">
+        <div className="sch-auth-form-inner flex flex-col gap-4">
           <div className="sch-auth-mobile-logo"><Logo /></div>
           <div>
             <p className="mb-3 text-xs font-semibold tracking-widest uppercase text-violet-700">Your learning space</p>
             <h1 className="font-display leading-tight">Welcome back</h1>
             <p className="mt-2 text-[15px] text-ink-body">Enter your approved access code to return to your course, study plan and progress. Codes are issued after approved enrollment, including payments made outside Almanac.</p>
           </div>
-          <form onSubmit={submit} className="flex flex-col gap-4">
+          <form onSubmit={submit} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1.5 text-[13.5px] font-bold">
               Access code
               <input className={`${field} font-mono tracking-wider uppercase`} value={code} onChange={(e) => setCode(e.target.value)} placeholder="ALM-XXXX-XXXX-XXXX" required autoComplete="one-time-code" />

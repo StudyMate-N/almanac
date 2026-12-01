@@ -12,14 +12,14 @@ export default function RequestPage() {
   return (
     <div className="alm-public min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-[900px] px-4 pb-24 pt-12 sm:px-6 sm:pt-20">
+      <main className="alm-page alm-page-form">
         <section className="alm-card overflow-hidden">
           <div className="bg-[#F4F1FE] px-6 py-8 sm:px-10 sm:py-11">
             <p className="alm-eyebrow">Almanac · product development</p>
-            <h1 className="mt-3 max-w-[730px] font-display text-[36px] font-bold leading-[1.08] sm:text-[48px]">
+            <h1 className="alm-page-title mt-3">
               We&apos;re rebuilding the learning experience.
             </h1>
-            <p className="mt-4 max-w-[690px] text-[16px] leading-7 text-ink-body">
+            <p className="alm-body-copy mt-3 max-w-2xl text-ink-body">
               New learning-package orders and checkout are temporarily paused. We&apos;re working on a clearer, more guided Almanac where you can understand what to study, how to begin, and what comes next.
             </p>
           </div>

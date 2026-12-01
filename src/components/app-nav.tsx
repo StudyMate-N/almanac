@@ -230,8 +230,8 @@ export function Sidebar() {
   const row = (active: boolean) =>
     `flex h-10 items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] ${active ? "bg-lilac font-extrabold text-violet-deep" : "font-semibold text-ink-body hover:bg-mist"}`;
   return (
-    <div className="hidden w-[232px] flex-none border-r border-[#EEEBF7] bg-white lg:block">
-      <aside className="sticky top-0 flex h-dvh flex-col gap-[22px] px-3.5 py-5">
+    <div className="alm-workspace-sidebar hidden flex-none border-r border-[#EEEBF7] bg-white lg:block">
+      <aside className="sticky top-0 flex h-dvh flex-col gap-4 px-3 py-4">
         <div className="px-2">
           <Logo href="/app" size={24} textClass="text-[20px]" />
         </div>
@@ -310,7 +310,7 @@ export function TabBar() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-[52px] flex-col items-center justify-center gap-1 text-[11px] ${active ? "font-extrabold text-violet-deep" : "font-semibold text-ink-muted"}`}
+            className={`flex min-h-12 flex-col items-center justify-center gap-1 text-[11px] ${active ? "font-extrabold text-violet-deep" : "font-semibold text-ink-muted"}`}
           >
             <span
               className={`relative grid h-7 w-11 place-items-center rounded-full ${active ? "bg-lilac" : ""}`}
@@ -335,7 +335,7 @@ export function TabBar() {
 export function MobileTopBar() {
   const ordersNew = useOrdersNew();
   return (
-    <div className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[#EEEBF7] bg-white px-4 lg:hidden">
+    <div className="alm-workspace-topbar sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#EEEBF7] bg-white px-4 lg:hidden">
       <Logo href="/app" size={26} textClass="text-[21px]" />
       <div className="flex gap-1">
         <Link

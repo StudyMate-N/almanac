@@ -18,10 +18,10 @@ const questions = [
 ] as const;
 export default function HelpPage() {
   return <div className="alm-public min-h-screen"><SiteHeader/>
-    <main className="mx-auto max-w-[980px] px-4 pb-24 pt-8 sm:px-6">
+    <main className="alm-page alm-page-reading">
       <p className="text-xs font-bold uppercase tracking-widest text-violet-700">Almanac Help</p>
-      <h1 className="mt-3 font-display text-[42px] font-semibold">Answers before you ask.</h1>
-      <p className="mt-3 max-w-2xl text-lg text-ink-body">Find quick answers about learning materials, orders and account access.</p>
+      <h1 className="alm-page-title mt-3">Answers before you ask.</h1>
+      <p className="alm-body-copy mt-3 max-w-2xl text-ink-body">Find quick answers about learning materials, orders and account access.</p>
       <div className="mt-7 space-y-2">
         {questions.map(([q,a])=><details key={q} className="alm-card p-4 open:bg-[#FBFAFE]">
           <summary className="cursor-pointer font-semibold">{q}</summary>

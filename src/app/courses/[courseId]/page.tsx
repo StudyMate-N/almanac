@@ -31,10 +31,10 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
     ];
     return <div className="alm-public min-h-screen">
       <SiteHeader/>
-      <main className="mx-auto max-w-[1200px] px-4 pb-20 pt-8 sm:px-6">
+      <main className="alm-page">
         <Link href="/courses" className="text-sm font-semibold text-violet-700">← All courses</Link>
-        <section className="alm-gradient-lilac mt-5 overflow-hidden rounded-[20px] border border-hairline">
-          <div className="sch-course-hero p-5 sm:p-9">
+        <section className="alm-gradient-lilac mt-5 overflow-hidden rounded-panel border border-hairline">
+          <div className="sch-course-hero alm-card-pad">
             <div>
               <span className="alm-pill">Learning pilot in review</span>
               <p className="alm-eyebrow mt-5">Nursing · Graduate</p>
@@ -50,9 +50,9 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
             <img data-course-art={c.id} src={courseArtworkFor(c.id)} width={480} height={360} alt="Advanced Pharmacology course artwork" className="aspect-[4/3] h-full w-full rounded-[16px] bg-mist object-contain" />
           </div>
         </section>
-        <section id="midterm-outline" className="mt-9 rounded-[20px] border border-hairline bg-white p-6 sm:p-8">
+        <section id="midterm-outline" className="alm-card alm-card-pad mt-6">
           <p className="alm-eyebrow">First learning sequence</p>
-          <h2 className="mt-2 font-display text-[27px] font-bold">Eight topics in the prepared study outline</h2>
+          <h2 className="alm-section-title mt-2">Eight topics in the prepared study outline</h2>
           <p className="mt-3 max-w-[750px] text-sm leading-6 text-ink-body">A focused study route for understanding the mechanisms, clinical applications and safety concepts most relevant to your exam. Practice questions, revision cards and a timed rehearsal support the written lessons.</p>
           <ol className="mt-6 grid gap-3 sm:grid-cols-2">
             {topics.map((topic,i)=><li key={topic} className="flex gap-3 rounded-[14px] bg-mist p-4">
@@ -61,13 +61,13 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
             </li>)}
           </ol>
         </section>
-        <section className="mt-7 grid gap-5 rounded-[20px] bg-[#15263B] p-6 text-white md:grid-cols-[1fr_auto] md:items-center sm:p-8">
+        <section className="alm-plum-panel alm-card-pad mt-6 grid alm-grid-gap text-white md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-white/70">Prepared around your assessment</p>
-            <h2 className="mt-2 font-display text-[27px] font-bold">Choose the support you need.</h2>
+            <h2 className="alm-section-title mt-2">Choose the support you need.</h2>
             <p className="mt-3 max-w-[650px] text-sm leading-6 text-white/80">This course is being developed into a more guided learning experience. Explore the topics shown here; new orders are currently paused.</p>
           </div>
-          <Link href="/request?course=advanced-pharmacology" className="alm-action border-white bg-white text-ink hover:bg-mist">Read product update →</Link>
+          <Link href="/request?course=advanced-pharmacology" className="alm-action alm-action-inverse">Read product update →</Link>
         </section>
         <p className="mt-6 text-xs text-ink-muted">Almanac provides independent study support. It is not affiliated with or endorsed by Grand Canyon University.</p>
       </main>
@@ -79,15 +79,15 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
   return (
     <div className="alm-public min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-[1200px] px-4 pt-8 pb-20 sm:px-6">
+      <main className="alm-page">
         <p className="text-sm font-bold text-violet-700">
           <Link href="/courses" className="hover:underline">
             Almanac courses
           </Link>{" "}
           · {c.category}
         </p>
-        <section className="alm-gradient-lilac mt-4 overflow-hidden rounded-[20px] border border-hairline">
-          <div className="sch-course-hero p-5 sm:p-9">
+        <section className="alm-gradient-lilac mt-4 overflow-hidden rounded-panel border border-hairline">
+          <div className="sch-course-hero alm-card-pad">
             <div>
               <span className="alm-pill">Learning concept in development</span>
               <h1 className="mt-4 text-[35px] leading-[1.05] sm:text-[46px]">{c.title}</h1>

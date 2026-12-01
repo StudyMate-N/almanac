@@ -46,11 +46,11 @@ export function SourceMaterialUploader({orderId,invoiceToken}:{
     setBusy(false);
   }
 
-  return <section className="rounded-tile border border-hairline bg-white p-5 sm:p-7 print:hidden" aria-labelledby="course-files-h">
+  return <section className="alm-card alm-card-pad print:hidden" aria-labelledby="course-files-h">
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">Recommended · Optional</p>
-        <h2 id="course-files-h" className="mt-2 font-display text-2xl font-semibold">Add your course materials</h2>
+        <h2 id="course-files-h" className="alm-panel-title mt-2">Add your course materials</h2>
       </div>
       <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-ink-body">{files.length}/{SOURCE_LIMITS.count} files attached</span>
     </div>
@@ -69,7 +69,7 @@ export function SourceMaterialUploader({orderId,invoiceToken}:{
     }
     <label className="mt-5 block text-sm font-semibold">Choose additional documents
       <input ref={ref} type="file" multiple accept={SOURCE_ACCEPT} disabled={busy||files.length>=SOURCE_LIMITS.count}
-        onChange={e=>select(e.target.files)} className="mt-2 block w-full rounded-xl border border-hairline bg-white p-3 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-lilac file:px-3 file:py-2 file:font-semibold file:text-violet-700"/>
+        onChange={e=>select(e.target.files)} className="alm-form-field mt-2 block w-full border border-hairline bg-white p-3 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-lilac file:px-3 file:py-2 file:font-semibold file:text-violet-700"/>
     </label>
     <p className="mt-2 text-xs text-ink-muted">
       PDF, DOCX, PPTX, TXT, PNG, or JPG · Up to 8 files · 10 MB each · 40 MB total.
@@ -78,7 +78,7 @@ export function SourceMaterialUploader({orderId,invoiceToken}:{
     {pending.length>0&&<div className="mt-4">
       <p className="text-sm text-ink-body">{pending.length} ready to upload.</p>
       <button type="button" disabled={busy} onClick={()=>void upload()}
-        className="mt-2 min-h-12 rounded-full bg-violet px-6 font-semibold text-white disabled:opacity-50">
+        className="alm-action mt-2 disabled:opacity-50">
         {busy?"Uploading…":"Upload selected files →"}
       </button>
     </div>}

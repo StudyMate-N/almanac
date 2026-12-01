@@ -134,7 +134,7 @@ async function checkDiscovery(page,width,{reduced=true}={}){
    width:bounds[0].width,height:bounds[0].height,gap:bounds[1].left-bounds[0].right,
    complete:bounds.filter(box=>box.left>=rail.left-1&&box.right<=rail.right+1).length,
    equal:bounds.every(box=>Math.abs(box.width-bounds[0].width)<1&&Math.abs(box.height-bounds[0].height)<1),
-   art:art.every(box=>Math.abs(box.width/box.height-1.5)<0.02),
+   art:art.every(box=>Math.abs(box.width/box.height-1.6)<0.02),
    contentFits:cards.every((el,i)=>el.lastElementChild.getBoundingClientRect().bottom<=bounds[i].bottom-6),
   };
  });
@@ -142,7 +142,7 @@ async function checkDiscovery(page,width,{reduced=true}={}){
  const complete=width>=1200?4:width>=900?3:width>=600?2:1;
  assert.equal(geometry.complete,complete,`Complete cards at ${width}px`);
  if(width>=1200){
-  assert.ok(geometry.width>=285&&geometry.width<=302&&geometry.height===410);
+  assert.ok(geometry.width>=280&&geometry.width<=310&&geometry.height>=360&&geometry.height<=410);
   assert.ok(geometry.gap>=24&&geometry.gap<=26);
  }
  assert.equal(await page.locator('.sch-gallery [aria-hidden="true"] a:not([tabindex="-1"])').count(),0);

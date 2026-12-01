@@ -140,7 +140,7 @@ export default function Player() {
   return (
     <div className="alm-focus min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-hairline bg-white/95 backdrop-blur" style={{ viewTransitionName: "player-header" }}>
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:h-[60px] sm:px-6">
+        <div className="alm-reader-layout flex h-14 items-center sm:h-[60px]">
           <Link href={`/app/courses/${course.id}`} aria-label="Close the course player" className="grid h-11 w-11 flex-none place-items-center rounded-full border border-hairline bg-white hover:bg-mist sm:h-10 sm:w-10">
             <XIcon size={18} />
           </Link>
@@ -196,7 +196,7 @@ export default function Player() {
           ↑ Return to video
         </button>
       )}
-      <div className={`mx-auto grid gap-5 px-4 pb-16 pt-5 sm:px-6 ${videoFocus ? "max-w-[1060px] grid-cols-1" : "max-w-[1440px] lg:grid-cols-[268px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)_272px] xl:gap-7"}`}>
+      <div className={`alm-reader-layout grid pb-16 pt-5 ${videoFocus ? "max-w-[1060px] grid-cols-1" : "lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_14rem]"}`}>
         {!videoFocus && <aside data-outline-scroll className="sticky top-[80px] hidden h-[calc(100dvh-96px)] overflow-y-auto pr-1 lg:block">{outline}</aside>}
 
         <main className="min-w-0">
@@ -204,7 +204,7 @@ export default function Player() {
             <nav aria-label="Breadcrumb" className="mb-1.5 text-[13px] font-medium text-ink-muted">
               {mod.kind !== "section" ? sectionLabel : topicNum ? `${sectionLabel} · Topic ${topicNum}` : page.groupTitle === page.title ? `${sectionLabel} · ${mod.title}` : `${sectionLabel} · ${page.groupTitle}`}
             </nav>
-            <h1 className="font-display text-[26px] leading-[1.08] font-bold tracking-[-.035em] sm:text-[34px]">{topicNum ? page.title.slice(topicNum.length).trim() : page.title}</h1>
+            <h1 className="alm-reader-heading font-display font-bold tracking-[-.035em]">{topicNum ? page.title.slice(topicNum.length).trim() : page.title}</h1>
             {containsVideo && open && <button type="button" onClick={() => setVideoFocus((v) => !v)} aria-pressed={videoFocus}
               className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#D9D2F3] bg-white px-4 text-[13px] font-bold text-violet-700 sm:hidden">
               {videoFocus ? "← Return to lesson layout" : "Focus on video ↗"}

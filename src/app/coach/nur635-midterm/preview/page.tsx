@@ -64,7 +64,7 @@ export default function OwnerMidtermPreview(){
  function selectTopic(i:number){setTopic(i);setMode("lesson");setQuestionIdx(0);setCardIdx(0);setAnswer(null);setFlip(false);}
  function switchMode(m:Mode){setMode(m);setQuestionIdx(0);setCardIdx(0);setAnswer(null);setSimAnswer(null);setFlip(false);}
  const metrics=pack?{topics:pack.modules.length,questions:pack.modules.reduce((n,x)=>n+x.practice.length,0),flashcards:pack.modules.reduce((n,x)=>n+x.flashcards.length,0),simulations:pack.simulations.length}:null;
- return <main className="alm-staff mx-auto max-w-[1180px] px-4 pb-24 pt-7 sm:px-6">
+ return <main className="alm-staff alm-staff-content">
   <div className="flex flex-wrap items-center justify-between gap-3">
    <Link href="/coach/nur635-midterm" className="text-sm font-bold text-violet-700">← NUR-635 course management</Link>
    <span className="rounded-full bg-[#FFF1E8] px-3 py-2 text-xs font-bold text-[#A8430A]">Owner-only preview · Not a learner release</span>

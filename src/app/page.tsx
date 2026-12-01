@@ -5,7 +5,7 @@ import { LivingVisual } from "@/components/site/living-visual";
 import { StudyExperienceGallery } from "@/components/site/study-experience-gallery";
 import { InstitutionStrip } from "@/components/site/institution-strip";
 import { LearnerVoices } from "@/components/site/learner-voices";
-import { ALMANAC_SUPPORT_EMAIL } from "@/lib/almanac-contact";
+import { SiteHeader, SiteFooter } from "@/components/site/chrome";
 
 const pathways=[
  ["01","Academic exam preparation","Midterms, finals and focused course revision.","/courses","Explore courses"],
@@ -14,10 +14,9 @@ const pathways=[
  ["04","Tutoring","Separate human guidance and AI-assisted learning.","/request","In development"],
 ] as const;
 const formats=["Study guides","Audio lessons","Video lessons","Study slides","Concept maps","Visual summaries","Recall cards","Practice sets"];
-function Wordmark(){return <Link href="/" className="sch-wordmark" aria-label="Almanac home"><svg width="32" height="32" viewBox="36 14 204 192" aria-hidden="true"><path d="M 58 182 L 116 32 M 158 32 L 216 182" fill="none" stroke="#2346ED" strokeWidth="23" strokeLinecap="round" strokeLinejoin="round"/><rect x="96" y="120" width="82" height="22" rx="11" fill="#2346ED"/><circle cx="212" cy="40" r="17" fill="#FF6847"/></svg><span>Almanac</span></Link>}
 export default function Home(){
  return <div className="sch-home">
-  <header className="sch-header sch-wrap"><Wordmark/><nav aria-label="Main navigation"><Link href="/courses">Courses</Link><Link href="#experience">How we help</Link><Link href="/help">Help</Link></nav><Link href="/app" className="sch-signin">Workspace <span aria-hidden="true">↗</span></Link></header>
+  <SiteHeader home />
   <main>
    <div className="sch-wrap sch-search-row"><form action="/courses" method="get" role="search" className="sch-search"><label htmlFor="home-search" className="sr-only">Search courses or subjects</label><input id="home-search" type="search" name="q" maxLength={100} placeholder="Search courses or subjects"/><button type="submit">Search</button></form></div>
    <section className="sch-wrap sch-hero">
@@ -37,6 +36,6 @@ export default function Home(){
    <LearnerVoices/>
    <section className="sch-wrap sch-section sch-closing"><p className="sch-kicker">03 / Begin with clarity</p><h2>The plan follows you.<br/>Not the other way around.</h2><p className="sch-section-intro">Explore the current course outlines and study options. New purchases are not available yet.</p><Link href="/courses" className="sch-primary">Explore the catalogue <span aria-hidden="true">→</span></Link></section>
   </main>
-  <footer className="sch-footer"><div className="sch-wrap"><p className="sch-footer-title">Almanac.</p><p>Learning, organized around you.</p><nav aria-label="Footer"><Link href="/courses">Courses</Link><Link href="/how-it-works">How it works</Link><Link href="/help">Help</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href={`mailto:${ALMANAC_SUPPORT_EMAIL}`}>Contact</a></nav><small>Independent learning support. Not affiliated with any school or publisher.</small></div></footer>
+  <SiteFooter />
  </div>
 }

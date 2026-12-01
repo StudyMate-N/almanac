@@ -34,8 +34,11 @@ export function StudyExperienceGallery() {
           <h2 id="gallery-title">Start your exam prep.</h2>
           <p className="sch-note">Explore nursing subjects, including upcoming courses.</p>
         </div>
-        <RailControls label="Exam prep gallery controls" previous="Previous course" next="Next course" strip="course gallery"
-          paused={paused} onNavigate={navigate} onToggle={() => setPaused(!paused)} />
+        <div className="sch-gallery-navigation">
+          <span className="sch-gallery-meta">{String(active + 1).padStart(2, "0")} / {cards.length}</span>
+          <RailControls label="Exam prep gallery controls" previous="Previous course" next="Next course" strip="course gallery"
+            paused={paused} onNavigate={navigate} onToggle={() => setPaused(!paused)} />
+        </div>
       </div>
       <ul ref={rail} className="sch-discovery-wrap sch-gallery-rail" aria-label="Exam preparation courses"
         onPointerDown={() => setPaused(true)}
@@ -65,7 +68,6 @@ export function StudyExperienceGallery() {
           );
         })}
       </ul>
-      <p className="sch-discovery-wrap sch-gallery-meta">{String(active + 1).padStart(2, "0")} / {cards.length}</p>
     </section>
   );
 }

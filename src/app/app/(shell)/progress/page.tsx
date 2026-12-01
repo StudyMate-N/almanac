@@ -57,7 +57,7 @@ export default function Progress() {
     return (
       <>
         <PageHeader eyebrow="Your progress" title="Where you stand" />
-        <section aria-labelledby="no-progress" className="rounded-[20px] border border-border bg-canvas p-6 sm:p-7">
+        <section aria-labelledby="no-progress" className="rounded-[20px] border border-border bg-canvas alm-card-pad">
           <h2 id="no-progress" className="font-display text-[22px] font-bold">Your progress appears here</h2>
           <p className="mt-2 text-[14px] text-text-body">Once an enrollment is approved, this page shows your place in the plan and how each section is going.</p>
           <Link href="/app/courses" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-primary px-5 text-[14px] font-bold text-white hover:bg-primary-hover">
@@ -79,7 +79,7 @@ export default function Progress() {
       )}
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section aria-labelledby="by-section" className="rounded-[20px] border border-border bg-canvas p-5 sm:p-6">
+        <section aria-labelledby="by-section" className="rounded-[20px] border border-border bg-canvas alm-card-pad">
           <h2 id="by-section" className="font-display text-[18px] font-bold">By section</h2>
           <ul className="mt-2 flex flex-col">
             {sections.map(({ m, r }) => (
@@ -107,7 +107,7 @@ export default function Progress() {
         </section>
 
         <aside className="flex flex-col gap-4">
-          <section aria-labelledby="revisit" className="flex flex-col gap-3 rounded-[20px] border border-border bg-canvas p-5 sm:p-6">
+          <section aria-labelledby="revisit" className="flex flex-col gap-3 rounded-[20px] border border-border bg-canvas alm-card-pad">
             <p className="text-[11px] font-extrabold tracking-[.12em] text-primary-hover uppercase">What to revisit</p>
             <h2 id="revisit" className="font-display text-[19px] leading-snug font-bold">{revisit.title}</h2>
             <p className="text-[14px] text-text-body">{revisit.body}</p>

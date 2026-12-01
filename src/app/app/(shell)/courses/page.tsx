@@ -5,26 +5,21 @@ import { ArrowRightIcon } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import { comingCourses, lessons as allLessons, modulesInCourse, openCourses } from "@/content/course";
 import type { Course } from "@/content/types";
+import { courseArtworkFor } from "@/content/course-artwork";
 import { daysUntil, planFor, weekToday } from "@/lib/plan";
 import { readiness, readinessLabel, readinessTone } from "@/lib/progress";
 import { useStudent } from "@/lib/store";
 import { useCourse } from "@/lib/use-course";
 
-const cover: Record<string,string> = {
- "advanced-pathophysiology":"/almanac-art/cover-pathophysiology.png",
- "advanced-pharmacology":"/almanac-art/cover-pharmacology.png",
- "practical-ai-skills":"/almanac-art/cover-practical-ai-skills.png",
- "editing-and-proofreading":"/almanac-art/cover-editing-proofreading.png",
-};
 function PreparedCourse({course}:{course:Course}) {
- const image=cover[course.id]||"/almanac-art/cover-on-request.png";
- return <article className="flex h-full flex-col overflow-hidden rounded-[16px] border border-[#EEEBF7] bg-white">
-  <div className="relative h-[132px]" role="img" aria-label={course.title+" course cover"} style={{background:`#E6E0F8 url("${image}") 80% 55%/150% auto no-repeat`}}>
-   <span className="absolute top-2.5 left-2.5 rounded-full bg-[#FFE9DC] px-2.5 py-1 text-[11.5px] font-extrabold text-[#A8430A]">Prepared on request</span>
-  </div>
-  <div className="flex flex-1 flex-col gap-1 px-[18px] pt-4 pb-[18px]">
+ const image=courseArtworkFor(course.id);
+ return <article className="alm-desk-card flex h-full flex-col overflow-hidden">
+  {image && <div className="alm-learner-media">
+   <img src={image} width={480} height={360} loading="lazy" alt=""/>
+  </div>}
+  <div className="alm-card-pad flex flex-1 flex-col gap-1">
    <span className="text-[12px] font-bold text-ink-muted">{course.category}</span>
-   <h3 className="font-display text-[18px] font-bold tracking-[-.02em]">{course.title}</h3>
+   <h3 className="font-display text-[var(--alm-card-size)] font-bold tracking-[-.02em]">{course.title}</h3>
    <p className="line-clamp-3 text-[13.5px] leading-[1.55] text-ink-body">{course.blurb}</p>
    <Link href={`/request?course=${encodeURIComponent(course.id)}`} className="mt-auto inline-flex min-h-11 items-center gap-1 pt-2 text-[13.5px] font-bold text-violet-700">
     Request this course <ArrowRightIcon size={14}/>
@@ -38,7 +33,7 @@ export default function Courses() {
  const ownedCount=openCourses.filter(c=>authorizedCourses.includes(c.id)).length;
  const prepared=comingCourses.filter(c=>!authorizedCourses.includes(c.id));
  const filler=(3-(prepared.length%3))%3;
- return <div className="mx-auto max-w-[1128px]">
+ return <div className="alm-workspace-page">
   <PageHeader large eyebrow={ownedCount?`${ownedCount} active course${ownedCount===1?"":"s"}`:undefined} title="Your courses"/>
   <div className="space-y-4">
    {openCourses.filter(c=>authorizedCourses.includes(c.id)).map(c=>{
@@ -52,13 +47,13 @@ export default function Courses() {
     const toFinal=daysUntil(plan?.final);
     const begun=completed>0;
     const sprint=c.id==="advanced-pharmacology";
-    return <article key={c.id} className="grid overflow-hidden rounded-[20px] border border-hairline bg-white shadow-[0_18px_40px_rgba(42,27,120,.08)] md:grid-cols-[380px_minmax(0,1fr)]">
-     <div className="h-[150px] bg-[#E6E0F8] md:h-auto md:min-h-[236px]" role="img" aria-label={c.title+" cover"}
-      style={{background:`#E6E0F8 url("${cover[c.id]||"/almanac-art/cover-on-request.png"}") 80% 55%/150% auto no-repeat`}}/>
-     <div className="flex flex-col gap-3.5 p-4 sm:px-7 sm:py-[26px]">
+    const image = courseArtworkFor(c.id);
+    return <article key={c.id} className="alm-desk-card alm-learner-course-row overflow-hidden">
+     {image && <div className="alm-learner-media"><img src={image} width={480} height={360} alt=""/></div>}
+     <div className="flex flex-col gap-3.5 alm-card-pad">
       <div className="flex flex-col gap-1.5">
        <span className="text-[12.5px] font-bold text-ink-muted">{c.category}</span>
-       <h2 className="font-display text-[20px] leading-[1.1] font-bold tracking-[-.03em] sm:text-[28px]">{c.title}</h2>
+       <h2 className="font-display text-[var(--alm-card-size)] leading-[1.1] font-bold tracking-[-.03em]">{c.title}</h2>
       </div>
       {sprint?<p className="text-[13.5px] text-ink-body">NUR-635 midterm sprint · eight topics with lessons, practice, flashcards and simulations</p>:
       <div className="flex flex-col gap-2">
@@ -88,10 +83,10 @@ export default function Courses() {
    <div><div className="flex flex-wrap items-baseline justify-between gap-3"><div><p className="text-[11px] font-extrabold tracking-[.12em] text-violet-700">EXPLORE MORE</p><h2 className="mt-1 font-display text-[22px] font-bold tracking-[-.02em]">More courses on Almanac</h2></div>
     {filler===0&&<Link href="/request" className="text-[13px] font-bold text-violet-700">Request a different course →</Link>}</div>
     <p className="mt-1 max-w-[680px] text-[13.5px] text-ink-body">These courses can be prepared for you. Choose a package and delivery timeline, with the price shown before you submit.</p></div>
-   <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+   <div className="-mx-[var(--alm-gutter)] flex snap-x snap-mandatory scroll-px-[var(--alm-gutter)] alm-grid-gap overflow-x-auto px-[var(--alm-gutter)] pb-3 sm:mx-0 sm:grid sm:grid-cols-2 xl:grid-cols-3 sm:overflow-visible sm:px-0">
     {prepared.map(c=><div key={c.id} className="w-[250px] flex-none snap-start sm:w-auto"><PreparedCourse course={c}/></div>)}
     {filler>0&&<Link href="/request" className="flex w-[250px] flex-none snap-start flex-col items-start justify-center gap-2 rounded-[16px] border-[1.5px] border-dashed border-[#D9D2F3] bg-transparent p-5 hover:border-violet hover:bg-white sm:w-auto">
-     <span className="font-display text-[18px] font-bold tracking-[-.02em]">Request a different course</span>
+     <span className="font-display text-[var(--alm-card-size)] font-bold tracking-[-.02em]">Request a different course</span>
      <span className="text-[13.5px] leading-normal text-ink-body">Tell us your course and what you need. You see the price before you submit.</span>
      <span className="mt-1 text-[13.5px] font-bold text-violet-700">Start a request →</span>
     </Link>}

@@ -133,7 +133,7 @@ function Setup() {
       </header>
 
       <form
-        className="mx-auto grid w-full max-w-[1312px] flex-1 gap-8 px-4 pt-6 pb-28 sm:px-8 sm:pt-10 lg:grid-cols-[minmax(0,620px)_minmax(0,460px)] lg:justify-between lg:pb-10"
+        className="alm-reader-layout grid w-full flex-1 pt-6 pb-24 lg:grid-cols-[minmax(0,620px)_minmax(0,460px)] lg:justify-between lg:pb-10"
         onSubmit={(e) => {
           e.preventDefault();
           if (step < STEPS.length - 1) setStep(step + 1);
@@ -145,7 +145,7 @@ function Setup() {
             <p className="text-[11px] font-extrabold tracking-[.12em] text-violet-700 uppercase">
               Step {step + 1} of {STEPS.length} · {STEPS[step]}
             </p>
-            <h1 className="font-display text-[26px] leading-[1.08] font-bold tracking-[-.035em] sm:text-[36px]">
+            <h1 className="alm-reader-heading font-display font-bold tracking-[-.035em]">
               {step === 0 ? "When is your final exam?" : step === 1 ? "Match your school's order" : "Check your plan"}
             </h1>
             <p className="text-[14px] text-ink-body sm:text-[15px]">

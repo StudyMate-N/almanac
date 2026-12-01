@@ -14,7 +14,7 @@ export default async function InvoicePage({searchParams}:{
   const {id="",token=""}=await searchParams;
   return <div className="alm-public min-h-screen">
     <div className="print:hidden"><SiteHeader/></div>
-    <main className="mx-auto max-w-[980px] px-4 pb-16 pt-6 sm:px-6 print:max-w-none print:px-0 print:py-0">
+    <main className="alm-page alm-page-form">
       <PrintableInvoice id={id} token={token}/>
     </main>
     <div className="print:hidden"><SiteFooter/></div>

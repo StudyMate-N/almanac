@@ -111,7 +111,7 @@ export function TodaySession({ course }: { course: Course }) {
   // Explicit state, never a dead end: nothing reviewed and open yet in this course.
   if (!s)
     return (
-      <section aria-labelledby={`next-${course.id}`} className="flex flex-col gap-3 rounded-[20px] border border-border bg-canvas p-5 sm:p-7">
+      <section aria-labelledby={`next-${course.id}`} className="flex flex-col gap-3 rounded-panel border border-border bg-canvas alm-card-pad">
         <p className="text-[12px] font-semibold text-text-muted">{course.title}</p>
         <h2 id={`next-${course.id}`} className="font-display text-[22px] font-bold tracking-[-.03em] text-text">
           No lessons are open yet
@@ -126,14 +126,14 @@ export function TodaySession({ course }: { course: Course }) {
   const doneCount = rows.length - left.length;
   const where = [course.title, here && here.kind === "section" ? `Section ${here.number} · ${here.title}` : here?.title, plan && week ? `Week ${week} of ${plan.courseWeeks}` : null].filter(Boolean);
   return (
-    <section aria-labelledby={`next-${course.id}`} className="flex flex-col gap-5 rounded-[20px] border border-border bg-canvas p-5 sm:p-7">
+    <section aria-labelledby={`next-${course.id}`} className="flex flex-col gap-5 rounded-panel border border-border bg-canvas alm-card-pad">
       <div className="flex flex-col gap-1.5">
         <p className="text-[12px] font-semibold text-text-muted">
           <span className="sr-only">Where you are: </span>
           {where.join(" · ")}
         </p>
         <p className="text-[11px] font-extrabold tracking-[.12em] text-primary-hover uppercase">{next ? "Your next step" : "Today"}</p>
-        <h2 id={`next-${course.id}`} className="font-display text-[24px] leading-[1.15] font-bold tracking-[-.03em] text-text sm:text-[30px]">
+        <h2 id={`next-${course.id}`} className="font-display text-[var(--alm-card-size)] leading-tight font-bold tracking-[-.03em] text-text">
           {next ? next.text : "You're done for today"}
         </h2>
         <p className="text-[14px] text-text-body">

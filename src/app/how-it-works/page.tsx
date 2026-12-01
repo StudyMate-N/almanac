@@ -18,12 +18,12 @@ export default function HowItWorksPage() {
   return (
     <div className="alm-public min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-[1090px] px-4 pb-24 pt-12 sm:px-6 sm:pt-16">
+      <main className="alm-page">
         <p className="alm-eyebrow">Almanac · a clearer way to learn</p>
-        <h1 className="mt-3 max-w-[860px] font-display text-[37px] font-bold leading-[1.07] sm:text-[52px]">
+        <h1 className="alm-page-title mt-3">
           A learning experience that helps you know what to do next.
         </h1>
-        <p className="mt-5 max-w-[790px] text-[16px] leading-8 text-ink-body">
+        <p className="alm-body-copy mt-3 max-w-2xl text-ink-body">
           We are rebuilding Almanac around the learner's goal. Instead of asking you to navigate disconnected lessons, videos, questions and packages, the new experience is designed to explain the next useful learning action and help you keep going.
         </p>
         <div className="mt-7 rounded-[17px] border border-[#DAD0F6] bg-[#F4F1FE] p-5 sm:p-6" role="status">

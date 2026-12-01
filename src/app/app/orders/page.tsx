@@ -125,11 +125,11 @@ export default function LearningOrdersPage(){
   ["Ready in your workspace",Boolean(current.packPublished||current.releasedCount>0||current.deliveredAt)]
  ]:[];
  const firstOpen=steps.findIndex(x=>!x[1]);
- return <WorkspaceShell><div className="mx-auto max-w-[1128px]">
+ return <WorkspaceShell><div className="alm-workspace-page">
   <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
    <div className="flex min-w-0 flex-col gap-1">
     {orders.length>0&&<p className="text-[11px] font-extrabold tracking-[.12em] text-violet-700 uppercase">{orders.length} order{orders.length===1?"":"s"}</p>}
-    <h1 className="font-display text-[26px] leading-[1.05] font-bold tracking-[-.035em] sm:text-[32px]">Orders</h1>
+    <h1 className="alm-workspace-heading font-display font-bold tracking-[-.035em]">Orders</h1>
     <p className="text-[13.5px] text-ink-body sm:text-[14px]">Track what we're preparing and open the materials released for you.</p>
    </div>
    <div className="flex flex-wrap gap-2.5">

@@ -40,9 +40,9 @@ export function PathoPage() {
   <SiteHeader/>
   <main>
    <section className="alm-gradient-hero">
-    <div className="alm-wrap pb-10 pt-7">
+    <div className="alm-wrap py-[var(--alm-page-top)]">
      <p className="text-[12px] text-ink-muted"><Link href="/courses" className="font-bold text-violet-700">Courses</Link> / Advanced Pathophysiology</p>
-     <div className="sch-course-hero">
+     <div className="sch-course-hero mt-4">
       <div>
        <div className="flex flex-wrap items-center gap-2"><span className="alm-pill alm-pill-mint">Prepared course · existing access</span><span className="alm-eyebrow">Nursing · Graduate</span></div>
        <h1 className="mt-4 max-w-[610px]">Advanced Pathophysiology</h1>
@@ -93,8 +93,8 @@ export function PathoPage() {
    <section id="includes" className="alm-section border-y border-border bg-canvas">
     <div className="alm-wrap">
      <p className="alm-eyebrow">In every module</p><h2 className="alm-section-title mt-2">Each module gives you more than notes.</h2>
-     <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {included.map(([t,d],i)=><article key={t} className="alm-card p-5">
+     <div className="mt-5 grid alm-grid-gap sm:grid-cols-2 lg:grid-cols-3">
+      {included.map(([t,d],i)=><article key={t} className="alm-card alm-card-pad">
        <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary-tint font-bold text-violet-700">{String(i+1).padStart(2,"0")}</span>
        <h3 className="mt-3 text-[18px] font-bold">{t}</h3><p className="mt-2 text-[13px] text-ink-body">{d}</p>
       </article>)}
@@ -103,7 +103,7 @@ export function PathoPage() {
     </div>
    </section>
    <section id="access" className="alm-section">
-    <div className="alm-wrap grid items-center gap-6 rounded-[20px] bg-[#15263B] p-6 text-white md:grid-cols-[1fr_auto] md:p-8">
+    <div className="alm-wrap alm-plum-panel alm-card-pad grid items-center alm-grid-gap text-white md:grid-cols-[minmax(0,1fr)_auto]">
      <div>
        <p className="text-[11px] font-bold uppercase tracking-[.15em] text-white/75">Approved learner access</p>
        <h2 className="mt-3 text-[29px] font-bold">Build understanding, one module at a time.</h2>
@@ -111,7 +111,7 @@ export function PathoPage() {
        <p className="mt-4 text-[12px] text-white/75">Need assistance? <a className="font-bold text-white underline" href={`mailto:${ALMANAC_SUPPORT_EMAIL}`}>Contact Almanac support</a>.</p>
      </div>
      <div className="flex flex-col gap-3">
-       <Link href="/request?course=advanced-pathophysiology" className="alm-action border-white bg-white text-ink hover:bg-mist">Read product update →</Link>
+       <Link href="/request?course=advanced-pathophysiology" className="alm-action alm-action-inverse">Read product update →</Link>
        <Link href="/app" className="alm-action border-white/60 bg-transparent text-white hover:bg-white/10">Open learner workspace →</Link>
      </div>
     </div>

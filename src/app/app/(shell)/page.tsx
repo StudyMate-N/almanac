@@ -24,8 +24,8 @@ function MoreWays({ course, sprint }: { course?: Course; sprint: boolean }) {
     { title: "Ask a coach", sub: "Send a question about any page or answer.", href: "/app/coach" },
   ].filter(Boolean) as { title: string; sub: string; href: string }[];
   return (
-    <details className="group rounded-[20px] border border-border bg-canvas">
-      <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 rounded-[20px] px-5 text-[14px] font-bold text-text [&::-webkit-details-marker]:hidden">
+    <details className="group rounded-panel border border-border bg-canvas">
+      <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 rounded-panel px-5 text-[14px] font-bold text-text [&::-webkit-details-marker]:hidden">
         More ways to study
         <span aria-hidden="true" className="text-text-muted transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none">
           ⌄
@@ -61,7 +61,7 @@ function ThisWeek({ course }: { course: Course }) {
   const checkDone = answers.some((a) => a.mode === "check" && questions.some((q) => q.id === a.questionId));
   rows.push({ title: "Starting check", label: checkDone ? "Done" : "Not started", tone: checkDone ? readinessTone.ready : readinessTone["not-started"], pct: checkDone ? 100 : 0 });
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-hairline bg-white px-[18px] py-4">
+    <section className="flex flex-col gap-3 rounded-panel border border-hairline bg-white px-[18px] py-4">
       <div className="flex items-baseline justify-between">
         <h2 className="font-display text-[16px] font-bold">This week</h2>
         <Link href={`/app/courses/${course.id}`} className="text-[12px] font-bold text-violet-700">
@@ -96,17 +96,17 @@ export default function Today() {
   const sprint = authorizedCourses.includes("advanced-pharmacology");
   const main = courses[0];
   return (
-    <div className="mx-auto max-w-[1144px]">
+    <div className="alm-workspace-page">
       <div className="mb-5 flex items-end justify-between gap-4 sm:mb-7">
         <div className="flex flex-col gap-1">
           <span className="text-[12px] font-semibold text-text-muted">{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span>
-          <h1 className="font-display text-[26px] leading-[1.05] font-bold tracking-[-.035em] sm:text-[32px]">{name ? `Hi, ${name}` : "Today"}</h1>
+          <h1 className="alm-workspace-heading font-display font-bold tracking-[-.035em]">{name ? `Hi, ${name}` : "Today"}</h1>
         </div>
         <Avatar />
       </div>
 
       {!main && !sprint ? (
-        <section aria-labelledby="no-courses" className="rounded-[20px] border border-border bg-canvas p-6 sm:p-7">
+        <section aria-labelledby="no-courses" className="rounded-panel border border-border bg-canvas alm-card-pad">
           <h2 id="no-courses" className="font-display text-[22px] font-bold">Your courses appear here</h2>
           <p className="mt-2 text-[14px] text-text-body">Once an enrollment is approved, this page shows the one thing to study next and how you&apos;re progressing.</p>
           <Link href="/app/courses" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-primary px-5 text-[14px] font-bold text-white hover:bg-primary-hover">
@@ -114,13 +114,13 @@ export default function Today() {
           </Link>
         </section>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
+        <div className="alm-workspace-stack items-start min-[72rem]:grid-cols-[minmax(0,1fr)_minmax(16rem,.43fr)]">
           <div className="flex min-w-0 flex-col gap-4">
             {courses.map((c) => (
               <TodaySession key={c.id} course={c} />
             ))}
             {!main && sprint && (
-              <section aria-labelledby="next-sprint" className="flex flex-col gap-3 rounded-[20px] border border-border bg-canvas p-5 sm:p-7">
+              <section aria-labelledby="next-sprint" className="flex flex-col gap-3 rounded-panel border border-border bg-canvas alm-card-pad">
                 <p className="text-[12px] font-semibold text-text-muted">NUR-635 Advanced Pharmacology · Midterm sprint</p>
                 <p className="text-[11px] font-extrabold tracking-[.12em] text-primary-hover uppercase">Your next step</p>
                 <h2 id="next-sprint" className="font-display text-[24px] font-bold tracking-[-.03em] sm:text-[30px]">Continue the midterm sprint</h2>
