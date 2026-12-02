@@ -9,10 +9,10 @@ const formats = {
   practice: "Practice questions",
   recall: "Flashcards",
   guide: "Study guides",
-  audio: "Audio / podcasts",
+  audio: "Audio & podcasts",
   "concept-map": "Mind maps",
   "visual-summary": "Infographics",
-  slides: "Slides",
+  slides: "Presentation slides",
 } satisfies Record<Format, string>;
 
 const core = ["video", "practice", "recall", "guide"] as const;
@@ -142,19 +142,22 @@ export function CoursePackage({
             ) : <p className="course-v4-small">Select at least one format.</p>}
           </div>
           <div className="course-v4-section">
-            <details className="course-v4-customize">
-              <summary>Customize my package</summary>
+            <div className="course-v4-customize">
+              <strong>Want to make it your own?</strong>
               <p className="course-v4-small">Add or remove resources from all eight formats.</p>
-              {[...core, ...optional].map(checkbox)}
-              <button type="button" className="course-v4-link" onClick={() => setSelected(FORMATS)}>Include all eight</button>
-              <button type="button" className="course-v4-link" onClick={() => setSelected(core)}>Restore default</button>
-            </details>
+              <details>
+                <summary>Customize my package</summary>
+                {[...core, ...optional].map(checkbox)}
+                <button type="button" className="course-v4-link" onClick={() => setSelected(FORMATS)}>Include all eight</button>
+                <button type="button" className="course-v4-link" onClick={() => setSelected(core)}>Restore default</button>
+              </details>
+            </div>
           </div>
           <div className="course-v4-section">
             <strong className="course-v4-price">Pricing to be confirmed</strong>
             <p className="course-v4-small">Exam coverage, resource availability and access terms require verification.</p>
             <button type="button" className="course-v4-button" disabled={!selected.length || !scope} onClick={() => show("review")}>Review my package →</button>
-            <p className="course-v4-small course-v4-commitment">No payment or commitment.</p>
+            <p className="course-v4-small course-v4-commitment">No payment or commitment in this preview.</p>
           </div>
         </aside>
         <div className="course-v4-supporting">{supporting}</div>

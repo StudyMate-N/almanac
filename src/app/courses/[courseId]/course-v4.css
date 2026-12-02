@@ -80,7 +80,16 @@
 .course-v4-formats li span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--v4-sage); font-weight: 700; }
 .course-v4-formats li b { margin-inline-start: auto; }
 .course-v4-customize { border: 1px solid #e8e0d1; border-radius: 9px; background: #f2eee4; padding: 11px 13px; }
-.course-v4-customize summary { min-height: 44px; font-weight: 650; align-content: center; color: var(--v4-green); }
+.course-v4-customize summary {
+  min-height: 44px;
+  margin-block: 8px 4px;
+  border: 1px solid var(--v4-green);
+  border-radius: 8px;
+  padding-inline: 10px;
+  font-weight: 650;
+  align-content: center;
+  color: var(--v4-green);
+}
 .course-v4-customize .course-v4-link + .course-v4-link { margin-inline-start: 10px; }
 .course-v4-price { display: block; margin-bottom: 6px; font-size: 19px; }
 .course-v4-button {

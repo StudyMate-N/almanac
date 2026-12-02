@@ -61,7 +61,7 @@ with sync_playwright() as playwright:
     page.keyboard.press("Enter")
     review = page.get_by_role("dialog", name="Review your study package")
     expect(review.get_by_label("Preparation scope")).to_have_value("Unit / module exam")
-    optional = review.get_by_role("button", name="Include Audio / podcasts")
+    optional = review.get_by_role("button", name="Include Audio & podcasts")
     optional.click()
     expect(optional).to_be_focused()
     expect(optional).to_have_attribute("aria-pressed", "true")
@@ -69,11 +69,11 @@ with sync_playwright() as playwright:
     expect(review.get_by_text("4 of 8 formats selected")).to_be_visible()
     review.get_by_role("button", name="Save selection & return").click()
     expect(action).to_be_focused()
-    expect(panel.get_by_role("listitem").filter(has_text="Audio / podcasts")).to_be_visible()
+    expect(panel.get_by_role("listitem").filter(has_text="Audio & podcasts")).to_be_visible()
     expect(panel.get_by_role("listitem").filter(has_text="Video lessons")).to_have_count(0)
 
     panel.get_by_text("Customize my package", exact=True).click()
-    expect(panel.get_by_role("checkbox", name="Audio / podcasts")).to_be_checked()
+    expect(panel.get_by_role("checkbox", name="Audio & podcasts")).to_be_checked()
     panel.get_by_role("button", name="Include all eight", exact=True).click()
     expect(panel.get_by_role("listitem")).to_have_count(8)
     panel.get_by_text("Customize my package", exact=True).click()
@@ -103,7 +103,7 @@ with sync_playwright() as playwright:
     action.click()
     for checkbox in review.get_by_role("checkbox").all():
         checkbox.uncheck()
-    for label in ["Audio / podcasts", "Mind maps", "Infographics", "Slides"]:
+    for label in ["Audio & podcasts", "Mind maps", "Infographics", "Presentation slides"]:
         review.get_by_role("button", name=f"Include {label}", exact=True).click()
     expect(review.get_by_text("0 of 8 formats selected")).to_be_visible()
     expect(review.get_by_role("button", name="Save selection & return")).to_be_disabled()
