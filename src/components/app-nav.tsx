@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand";
 import {
   NavCards,
@@ -14,14 +14,15 @@ import {
   NavToday,
 } from "@/components/nav-icons";
 import {
-  lessons as allLessons,
   modulesInCourse,
   openCourses,
 } from "@/content/course";
+import { courseArtworkFor } from "@/content/course-artwork";
 import { rpc } from "@/lib/api";
 import { planFor, weekToday } from "@/lib/plan";
 import { useStudent } from "@/lib/store";
 import { useDueCount } from "@/lib/use-cards";
+import { useCourse } from "@/lib/use-course";
 
 type Item = {
   href: string;
@@ -179,47 +180,37 @@ function Badge({
   );
 }
 
-/** Pages done in one course (for the sidebar card and the course header). */
-export function useCoursePages(courseId: string) {
-  const { state } = useStudent();
-  return useMemo(() => {
-    const mods = new Set(modulesInCourse(courseId).map((m) => m.id));
-    const pages = allLessons.filter((l) => mods.has(l.moduleId));
-    return {
-      done: pages.filter((p) => state.lessons?.[p.id]).length,
-      total: pages.length,
-    };
-  }, [state.lessons, courseId]);
-}
-
 /** The owned course pinned to the bottom of the sidebar: cover, week, pages done and a progress bar. */
 function CourseWidget({ courseId }: { courseId: string }) {
   const { state } = useStudent();
-  const { done, total } = useCoursePages(courseId);
+  const { lessons } = useCourse(courseId);
+  const total = lessons.length;
+  const done = lessons.filter((lesson) => state.lessons[lesson.id]).length;
   const course = openCourses.find((c) => c.id === courseId);
   if (!course) return null;
   const plan = planFor(state, courseId);
+  const artwork = courseArtworkFor(courseId);
   const pct = total ? Math.round((done / total) * 100) : 0;
   return (
     <Link
       href={`/app/courses/${courseId}`}
-      className="block overflow-hidden rounded-[12px] border border-hairline bg-white hover:border-[#D9D2F3]"
+      className="flex items-center gap-2.5 rounded-[10px] border border-transparent px-2 py-2 hover:border-hairline hover:bg-white"
     >
-      <span className="alm-cover block h-14 bg-[#E6E0F8]" aria-hidden="true" />
-      <span className="flex flex-col gap-[5px] px-3 py-2.5">
+      {artwork && <img src={artwork} alt="" width={60} height={44} className="h-11 w-[60px] flex-none rounded object-cover" />}
+      <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
         <span className="text-[12.5px] leading-[1.3] font-bold text-ink">
           {course.title}
         </span>
         <span className="text-[11.5px] text-ink-muted">
           {plan ? `Week ${weekToday(plan)} of ${plan.courseWeeks} · ` : ""}
-          {done} of {total} pages
+          {total ? `${done} of ${total} pages` : "No pages released"}
         </span>
-        <span className="block h-1 overflow-hidden rounded-full bg-[#EFEDF5]">
+        {total > 0 && <span className="block h-1 overflow-hidden rounded-full bg-[#EFEDF5]">
           <span
             className="block h-full bg-violet"
             style={{ width: `${pct}%` }}
           />
-        </span>
+        </span>}
       </span>
     </Link>
   );

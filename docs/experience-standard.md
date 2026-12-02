@@ -44,3 +44,11 @@ Seamless is about the joins between moments: between screens, between sessions, 
 | C2 | `PageTransition` (React `ViewTransition`) in both app layouts; previous/next topic links carry `nav-back` / `nav-forward`. | One view transition per navigation. |
 | C3 | The deck is saved after every grade. | — |
 | C4–C6 | Rounds of 10 with a pause screen; finish screen links back to Today; undo on every grade; Space shows and Space again grades Good, with a 300 ms guard and held keys ignored. | Pause after 10 cards; a held Space never grades. |
+
+## Unified MVP acceptance notes
+
+- Use a single course identity and the current artwork registry from discovery to the learner workspace. Evaluate candidate artwork at full size and at a 60 × 44 px thumbnail. Keep the approved V4 scope and package interactions during visual iterations.
+- Treat A14's shared masthead as a continuity benchmark. An independent interaction surface for a format must preserve the learner's course, position and entitlement where applicable. Do not place placeholder players in availability lists.
+- Treat return-visit speed separately from durability. Test an interrupted save, a later edit during a pending write, and a reload without a connection. Surface sync failures without promising persistence when the device or server cannot confirm it.
+- Validate cross-device conflict handling and event idempotency against protected staging before accepting C3. Passing a browser fixture does not establish server atomicity, ownership or entitlements.
+- Record the benchmark, hypothesis, implementation decision, comparative evidence, open weaknesses and acceptance outcome before promoting a significant iteration. Do not infer approval from the revision number.
