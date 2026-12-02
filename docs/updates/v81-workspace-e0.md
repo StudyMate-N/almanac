@@ -23,3 +23,15 @@ Run `npm ci`, `npm run typecheck`, `npm run build`, then `node scripts/check-pla
 | E5 | The Cloud environment lists no preview portal. The build can be reviewed locally. A protected remote preview, test enrollment, backend security verification, owner acceptance and a controlled pilot remain open. |
 
 The cumulative review order is E0 fidelity and route coverage, E1 state and entitlement validation with E2 ingest contracts in parallel, E3 shared evidence and planning, E4 grounded companion, then E5 pilot and release review.
+
+## Approved Course Detail V4 reconciliation
+
+The follow-up supplied Course Detail V4 and the locked design specification. The HTML SHA-256 matches `13ecc40f628a7965dd8de8ff817a96dbe0a2c9ddbc1db3759f99801b5c3812a9`. The original HTML remains a reference.
+
+All 11 academic course routes now share the V4 overview, study-package decision panel and supporting-section layout. The integration reuses Almanac chrome, editorial typography, course artwork and existing Pathophysiology sections. The Pharmacology overview uses the approved V4 copy and labels the existing prepared topics without implying verification for an institution's exam. Planned courses identify where a reviewed scope or sample is still needed. No illustrative clinical sample was carried over.
+
+The package uses the existing eight-format vocabulary. The four suggested formats start selected. Learners can change all eight, switch to a crash course or an alternate assessment, edit both scope and formats in the wide review, and return with the selection intact during the page visit. The review stacks its two resource groups on narrow screens and keeps both groups editable. The native dialog supports Escape and restores focus. Institution and code typed into the page describe the learner's context, with the general assessment choices retained pending verified programme and exam coverage. The template accepts individual verified midterm, final, objective or performance assessments as supplied by the server. Combined midterm and final wording requires both verified assessments. No institutional records in this checkout meet the threshold to populate that input.
+
+Existing workspace access, product update and contact routes are available from the course flow. Package selection sends no request and creates no order, quote, entitlement or payment. Pricing and delivery are subject to verification. The homepage, catalogue and institution navigation were outside this change.
+
+With the local app running, `python scripts/check-course-v4-browser.py` exercises all academic routes and the package review at 1440, 1024, 768, 390, 360 and 320 px. It checks the four defaults, zero-selection guard, optional edits, scope/context fallback, modal focus, save and Escape, reflow, and absence of write requests. `ALMANAC_TEST_SCREENSHOTS` saves 1440 and 390 px evidence. The scholarship browser suite expects preview institution marks, so build with `CONTEXT=deploy-preview` before running that suite locally, as its CI workflow does.

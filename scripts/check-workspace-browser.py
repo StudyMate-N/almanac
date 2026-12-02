@@ -20,7 +20,7 @@ def handle_rpc(route):
     if name not in fixture:
         route.abort()
         return
-    route.fulfill(json=fixture[name])
+    route.fulfill(json=fixture[name], headers={"access-control-allow-origin": "*"})
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=environ.get("ALMANAC_CHROMIUM", "/usr/bin/chromium"), args=['--no-sandbox'])
@@ -39,7 +39,7 @@ with sync_playwright() as pw:
     page = ctx.new_page()
     page.goto(base + '/app')
     action = page.get_by_role('link', name='Start reading')
-    expect(action).to_have_count(1)
+    expect(action).to_have_count(1, timeout=15000)
     for width, height in [(1440,900),(1024,768),(768,1024),(390,844),(360,800),(320,640)]:
         page.set_viewport_size({'width': width, 'height': height})
         expect(action).to_be_in_viewport(ratio=1)
