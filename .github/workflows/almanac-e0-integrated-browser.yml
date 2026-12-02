@@ -1,0 +1,77 @@
+name: Almanac E0 integrated browser gate
+
+on:
+  pull_request:
+    branches:
+      - integration/almanac-platform-v1
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: almanac-e0-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e0-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CONTEXT: deploy-preview
+      ALMANAC_PLATFORM_PREVIEW: "0"
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local-synthetic-browser-fixture
+      NEXT_PUBLIC_MEDIA_BASE: ""
+      ALMANAC_TEST_ORIGIN: http://localhost:3000
+      ALMANAC_TEST_SCREENSHOTS: ${{ github.workspace }}/e0-evidence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record exact tested merge SHA
+        run: |
+          mkdir -p "$ALMANAC_TEST_SCREENSHOTS"
+          git rev-parse HEAD | tee "$ALMANAC_TEST_SCREENSHOTS/tested-sha.txt"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Verify guarded preview route
+        run: node scripts/check-platform-preview-http.mjs
+      - name: Install isolated browser fixture dependencies
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print("ALMANAC_CHROMIUM="+p.chromium.executable_path); p.stop()' >> "$GITHUB_ENV"
+      - name: Exercise E0 workspace and Course Detail V4
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run start -- -H 127.0.0.1 -p 3000 > "$ALMANAC_TEST_SCREENSHOTS/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=0
+          for i in {1..60}; do
+            if curl --silent --fail http://localhost:3000/courses > /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = 1
+          python scripts/check-workspace-browser.py | tee "$ALMANAC_TEST_SCREENSHOTS/workspace.txt"
+          python scripts/check-course-v4-browser.py | tee "$ALMANAC_TEST_SCREENSHOTS/course-v4.txt"
+      - name: Upload local synthetic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: almanac-e0-browser-evidence
+          path: e0-evidence/
+          retention-days: 14
