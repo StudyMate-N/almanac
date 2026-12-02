@@ -5,7 +5,7 @@ The objective is a fully functional system that can receive the owner's existing
 | ID | Mandatory acceptance evidence | Current status |
 |---|---|---|
 | LIB-01 | Operator imports a versioned directory manifest, verifies actual bytes/hash, format envelope, source/rights metadata, stable IDs, rejects traversal/symlinks, duplicate/conflicting IDs and missing/corrupt assets. Report without rewriting originals. | Implementation in this increment; CI pending |
-| LIB-02 | Durable authenticated admin upload/private storage, resumable import, per-asset quarantine, idempotent retry, cross-batch version conflict, immutable receipt/audit, size/type limits, content scan; no direct publication. Test persistence after restart. | Outstanding |
+| LIB-02 | Durable authenticated admin upload/private storage, resumable import, per-asset quarantine, idempotent retry, cross-batch version conflict, immutable receipt/audit, size/type limits, content scan; no direct publication. Test persistence after restart. | Partial. Private local version storage, restart retry and cross-batch conflict checks. Hosted staff auth, scan and audit integration remain open. |
 | LIB-03 | Authorized review of exact asset bytes, source rights, accessibility, academic level, objectives, curriculum and approved scope; updated bytes invalidate review; only verified roles can release. | Outstanding |
 | LIB-04 | All eight formats have working render/play/read/interaction, correct fallback, resume and related-objective navigation using real staged synthetic fixtures. No arbitrary HTML or remote URLs. | Outstanding |
 | LIB-05 | Entitled learner can open only their released assets; cross-tenant/expired/revoked/unreviewed access rejected server-side. Existing learners/progress/invoices unaffected. | Outstanding |
@@ -18,3 +18,11 @@ Operator-supplied directory contains manifest.json and resource files. This firs
 Use scripts/check-library-intake.mjs for synthetic positive and negative fixtures, and node scripts/library-intake.mjs /absolute/path/to/library for operator preflight. Nonzero exit means at least one blocked manifest/asset. Never upload real library files to public GitHub; use approved private storage after LIB-02.
 ## Loop and stop condition
 Use current integration branch, exact SHA and actual CI logs. Continue highest-impact unblocked gate each iteration, respecting two formal acceptance attempts per work package; if second fails, escalate that package and continue independent work. Stop only when all nine mandatory gates PASS at one integrated SHA with independent evidence, no unresolved critical/high issues and protected end-to-end preview. Owner approval still required for live payments/deployment. Do not replace failed gates with claims based on mockups, CI for older commits or synthetic fixture success.
+
+## Private operator quarantine
+
+Create a dedicated directory with mode `0700` on private persistent storage outside the source library and repository. Run `node scripts/library-intake.mjs /absolute/source --quarantine /absolute/private-store`. With no flag, the original read-only preflight remains available.
+
+The importer stages the exact byte stream it verifies, flushes the asset and provenance receipt, then installs each version atomically. Each resource is independent. Valid versions survive a mixed batch and a restart. Re-running the same version and metadata verifies the stored bytes again. Changing bytes or review metadata requires a new version. Provenance stays in the private receipt. Console output carries status and digests without source references. An interrupted process can leave an `incoming-*` directory outside the committed version names. Inspect and remove abandoned directories only after confirming the importing process has stopped.
+
+This operator path uses local filesystem permissions. Hosted private storage, staff authentication, resumable network upload, malware scanning, and a separate immutable review and release audit remain LIB-02/03/06 requirements. A receipt remains pending review even when every check passes. Synthetic tests cover the byte and metadata contract and do not establish actual holdings.

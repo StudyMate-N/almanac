@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import {mkdtemp,writeFile,symlink,rm,mkdir} from "node:fs/promises";
+import {mkdtemp,writeFile,symlink,rm,mkdir,readFile,readdir,stat,chmod} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createHash} from "node:crypto";
-import {preflight,formats} from "./library-intake.mjs";
+import { execFileSync } from "node:child_process";
+import {preflight,quarantine} from "./library-intake.mjs";
 const root=await mkdtemp(join(tmpdir(),"almanac-intake-"));
+const store=await mkdtemp(join(tmpdir(),"almanac-private-library-"));
 const hash=b=>createHash("sha256").update(b).digest("hex");
 const fixtures=[["guide","guide.txt","Synthetic guide"],["audio","audio.wav",Buffer.from("RIFF0000WAVE")],["video","video.mp4",Buffer.from("0000ftyp0000")],["slides","slides.pdf","%PDF- synthetic"],["concept-map","map.png",Buffer.from([137,80,78,71,13,10,26,10])],["visual-summary","summary.jpg",Buffer.from([255,216,255,1])],["recall","recall.json",JSON.stringify([{id:"c1",front:"Fixture?",back:"Fixture"}])],["practice","practice.json",JSON.stringify([{id:"q1",stem:"Fixture?",options:[{id:"a",text:"A",rationale:"Fixture A"},{id:"b",text:"B",rationale:"Fixture B"}],correct:["a"]}])]];
 try{
@@ -26,5 +28,36 @@ try{
  const partial=await run([resources[0]]);assert.equal(partial.preflightPassed,true);assert.equal(partial.missingFormats.length,7);
  const invalid=await run([{...resources[7],path:"recall.json",sha256:resources[6].sha256}]);assert.equal(invalid.resources[0].reason,"format_envelope_invalid");
  const unknown=await run([{...resources[0],rightsStatus:"unverified"}]);assert.equal(unknown.resources[0].status,"pending_review");assert.equal(unknown.publishAllowed,false);
+ await run([resources[0],{...resources[1],sha256:"0".repeat(64)}]);
+ const mixed=await quarantine(root,store);
+ assert.equal(mixed.preflightPassed,false);
+ assert.equal(mixed.resources[0].status,"pending_review");
+ assert.equal(mixed.resources[1].status,"blocked");
+ assert.deepEqual(await readdir(join(store,"library-synthetic","asset-audio")),[]);
+ const dest=join(store,"library-synthetic","asset-guide","1.0.0");
+ assert.equal(await readFile(join(dest,"asset"),"utf8"),"Synthetic guide");
+ const receipt=JSON.parse(await readFile(join(dest,"receipt.json"),"utf8"));
+ assert.equal(receipt.sourceRef,"synthetic fixture");
+ assert.equal(receipt.publishAllowed,false);
+ assert.equal((await stat(join(dest,"asset"))).mode&0o777,0o600);
+ await run([resources[0]]);
+ const retried=JSON.parse(execFileSync(process.execPath,["scripts/library-intake.mjs",root,"--quarantine",store],{encoding:"utf8"}));
+ assert.equal(retried.preflightPassed,true);
+ assert.equal(JSON.stringify(retried).includes("synthetic fixture"),false);
+ await writeFile(join(root,"guide.txt"),"Changed synthetic guide");
+ const changed={...resources[0],sha256:hash("Changed synthetic guide")};
+ await run([changed]);
+ assert.equal((await quarantine(root,store)).resources[0].reason,"version_conflict");
+ assert.equal(await readFile(join(dest,"asset"),"utf8"),"Synthetic guide");
+ await run([{...changed,version:"2.0.0"}]);
+ const parallel=await Promise.all([quarantine(root,store),quarantine(root,store)]);
+ assert.ok(parallel.every(report=>report.preflightPassed));
+ assert.deepEqual((await readdir(join(store,"library-synthetic","asset-guide"))).sort(),["1.0.0","2.0.0"]);
+ await chmod(store,0o755);
+ await assert.rejects(quarantine(root,store),/unsafe_quarantine_directory/);
+ await chmod(store,0o700);
+ await chmod(root,0o700);
+ await assert.rejects(quarantine(root,root),/unsafe_quarantine_directory/);
+ console.log("Private quarantine: byte retention, mixed-batch isolation, restart retry, immutable versions, concurrency and private permissions passed.");
  console.log("Library intake: 8 format envelopes, checksum, unsafe path, missing file, symlink, duplicate, metadata and quarantine checks passed (synthetic fixtures only).");
-}finally{await rm(root,{recursive:true,force:true})}
+}finally{await Promise.all([rm(root,{recursive:true,force:true}),rm(store,{recursive:true,force:true})])}

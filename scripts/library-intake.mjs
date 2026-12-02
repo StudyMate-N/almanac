@@ -1,9 +1,9 @@
-// Local operator preflight: no network, database, publishing or file writes.
+// Local operator preflight and private quarantine import.
 import { createHash } from "node:crypto";
-import { open, lstat, realpath } from "node:fs/promises";
+import { open, lstat, realpath, mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import { constants } from "node:fs";
 import { resolve, relative, sep, extname, isAbsolute } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { TextDecoder } from "node:util";
 export const formats=["guide","audio","video","slides","concept-map","visual-summary","recall","practice"];
 const extensions={guide:[".md",".txt",".pdf"],audio:[".mp3",".wav",".m4a"],video:[".mp4",".webm"],slides:[".pdf",".pptx"],"concept-map":[".png",".jpg",".jpeg",".pdf"],"visual-summary":[".png",".jpg",".jpeg",".pdf"],recall:[".json"],practice:[".json"]};
@@ -56,8 +56,7 @@ function envelope(ext,head,text,format){
  }
  return false;
 }
-async function inspect(root,r,remaining){
- const ext=extname(r.path).toLowerCase();
+async function inspect(root,r,remaining,destination,ext=extname(r.path).toLowerCase()){
  if(!extensions[r.format].includes(ext))fail("unsupported_extension");
  const {h,st}=await safeOpen(root,r.path);
  try{
@@ -70,6 +69,13 @@ async function inspect(root,r,remaining){
      if(total<16)buf.copy(head,total,0,Math.min(n,16-total));
      total+=n;if(total>st.size||total>remaining)fail("file_changed");
      const piece=buf.subarray(0,n);hash.update(piece);if(textual)chunks.push(Buffer.from(piece));
+     if(destination) {
+       for(let offset=0;offset<n;){
+         const {bytesWritten}=await destination.write(piece,offset,n-offset);
+         if(!bytesWritten)fail("quarantine_write_failed");
+         offset+=bytesWritten;
+       }
+     }
    }
    const after=await h.stat();if(total!==st.size||after.size!==st.size||after.mtimeMs!==st.mtimeMs)fail("file_changed");
    const sha=hash.digest("hex");if(sha!==r.sha256)fail("digest_mismatch");
@@ -78,8 +84,8 @@ async function inspect(root,r,remaining){
    return {bytes:total,sha256:sha};
  }finally{await h.close()}
 }
-export async function preflight(directory){
- const report={schemaVersion:1,mode:"local-preflight",publishAllowed:false,libraryId:null,resources:[],counts:Object.fromEntries(formats.map(f=>[f,0])),errors:[]};
+async function processLibrary(directory, stage){
+ const report={schemaVersion:1,mode:stage?"local-quarantine":"local-preflight",publishAllowed:false,libraryId:null,resources:[],counts:Object.fromEntries(formats.map(f=>[f,0])),errors:[]};
  let root,m;
  try{const st=await lstat(resolve(directory));if(!st.isDirectory()||st.isSymbolicLink())fail("unsafe_root");root=await realpath(directory);m=await readManifest(root)}catch{report.errors.push("manifest_unreadable_or_unsafe");return report}
  if(!obj(m)||m.schemaVersion!==1||!id(m.libraryId)||!Array.isArray(m.resources)||m.resources.length<1||m.resources.length>2000){report.errors.push("invalid_manifest");return report}
@@ -92,17 +98,92 @@ export async function preflight(directory){
    try{
      if(!shape(r))fail("invalid_resource_metadata");
      if(seen.get(r.id)!==1||paths.get(r.path)!==1)fail("duplicate_identity_or_path");
-     const actual=await inspect(root,r,MAX_BATCH-bytes);bytes+=actual.bytes;
+     const actual=stage
+       ? await stage(root,m.libraryId,r,MAX_BATCH-bytes)
+       : await inspect(root,r,MAX_BATCH-bytes);
+     bytes+=actual.bytes;
      Object.assign(record,actual,{format:r.format,subject:r.subject,level:r.level,objectiveId:r.objectiveId,version:r.version,status:"pending_review",rightsStatus:r.rightsStatus});
      report.counts[r.format]++;
-   }catch(e){const allowed=["unsafe_path","symlink_rejected","not_regular_file","unsupported_extension","file_size_limit","file_changed","digest_mismatch","invalid_utf8","format_envelope_invalid","invalid_resource_metadata","duplicate_identity_or_path"];record.reason=allowed.includes(e.message)?e.message:"file_unreadable"}
+   }catch(e){const allowed=["unsafe_path","symlink_rejected","not_regular_file","unsupported_extension","file_size_limit","file_changed","digest_mismatch","invalid_utf8","format_envelope_invalid","invalid_resource_metadata","duplicate_identity_or_path","version_conflict","quarantine_write_failed"];record.reason=allowed.includes(e.message)?e.message:"file_unreadable"}
    report.resources.push(record);
  }
  report.totalVerifiedBytes=bytes;report.missingFormats=formats.filter(f=>!report.counts[f]);
  report.preflightPassed=report.errors.length===0&&report.resources.every(r=>r.status==="pending_review");
  return report;
 }
+export function preflight(directory) {
+ return processLibrary(directory);
+}
+
+async function privateDirectory(path) {
+ const stat=await lstat(path);
+ if(!stat.isDirectory()||stat.isSymbolicLink()||(stat.mode&0o077)!==0)fail("unsafe_quarantine_directory");
+}
+
+async function syncDirectory(path) {
+ const handle=await open(path,constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);
+ try{await handle.sync()}finally{await handle.close()}
+}
+
+async function stageAsset(store,root,libraryId,resource,remaining) {
+ const parent=resolve(store,`library-${libraryId}`,`asset-${resource.id}`);
+ const library=resolve(store,`library-${libraryId}`);
+ for(const dir of [library,parent]){
+   try{await mkdir(dir,{mode:0o700})}catch(error){if(error.code!=="EEXIST")throw error}
+   await privateDirectory(dir);
+ }
+ const target=resolve(parent,resource.version);
+ const temporary=await mkdtemp(resolve(parent,"incoming-"));
+ try{
+   const asset=await open(resolve(temporary,"asset"),"wx",0o600);
+   let actual;
+   try{actual=await inspect(root,resource,remaining,asset);await asset.sync()}finally{await asset.close()}
+   const {id,version,format,subject,level,objectiveId,sourceRef,rightsStatus}=resource;
+   const receipt={schemaVersion:1,libraryId,id,version,format,subject,level,objectiveId,sourceRef,rightsStatus,
+     extension:extname(resource.path).toLowerCase(),...actual,status:"pending_review",publishAllowed:false};
+   const contents=JSON.stringify(receipt);
+   const handle=await open(resolve(temporary,"receipt.json"),"wx",0o600);
+   try{await handle.writeFile(contents);await handle.sync()}finally{await handle.close()}
+   await syncDirectory(temporary);
+   try{
+     await rename(temporary,target);
+   }catch(error){
+     if(!["EEXIST","ENOTEMPTY"].includes(error.code))throw error;
+     await privateDirectory(target);
+     const existing=await safeOpen(target,"receipt.json");
+     try{
+       if(existing.st.size!==Buffer.byteLength(contents)||await existing.h.readFile("utf8")!==contents)fail("version_conflict");
+     }finally{await existing.h.close()}
+     // The stored file is extensionless. Inspect its bytes using the original format.
+     await inspect(target,{...resource,path:"asset"},remaining,undefined,receipt.extension);
+   }
+   for(const dir of [parent,library,store])await syncDirectory(dir);
+   return actual;
+ }finally{await rm(temporary,{recursive:true,force:true})}
+}
+
+export async function quarantine(directory,destination) {
+ const store=resolve(destination);
+ const source=await realpath(directory);
+ const repo=await realpath(fileURLToPath(new URL("../",import.meta.url)));
+ await privateDirectory(store);
+ if(store!==await realpath(store)||[source,repo].some(path=>store===path||store.startsWith(path+sep)))fail("unsafe_quarantine_directory");
+ return processLibrary(directory,(...args)=>stageAsset(store,...args));
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- if(process.argv.length!==3){console.error("Usage: node scripts/library-intake.mjs /path/to/library");process.exitCode=2}
- else{const report=await preflight(process.argv[2]);console.log(JSON.stringify(report,null,2));if(!report.preflightPassed)process.exitCode=1}
+ const [, , source, ...options]=process.argv;
+ if(!source||!(options.length===0||options.length===2&&options[0]==="--quarantine")){
+   console.error("Usage: node scripts/library-intake.mjs /path/to/library [--quarantine /path/to/private-store]");
+   process.exitCode=2;
+ }else{
+   try{
+     const report=options.length?await quarantine(source,options[1]):await preflight(source);
+     console.log(JSON.stringify(report,null,2));
+     if(!report.preflightPassed)process.exitCode=1;
+   }catch{
+     console.error("Intake could not open the requested private store or source.");
+     process.exitCode=1;
+   }
+ }
 }
