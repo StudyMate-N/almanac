@@ -32,7 +32,7 @@ export function StudyExperienceGallery() {
         <div>
           <p className="sch-kicker">Your next exam</p>
           <h2 id="gallery-title">Start your exam prep.</h2>
-          <p className="sch-note">Explore nursing subjects, including upcoming courses.</p>
+          <p className="sch-note">Explore nursing subjects, including upcoming courses. <Link href="/courses" className="sch-gallery-all">View all courses →</Link></p>
         </div>
         <div className="sch-gallery-navigation">
           <span className="sch-gallery-meta">{String(active + 1).padStart(2, "0")} / {cards.length}</span>

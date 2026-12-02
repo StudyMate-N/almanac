@@ -31,6 +31,15 @@ try{
    if(name==="patho")assert.equal(await page.locator(".sch-course-formats li").count(),8);
    if(name==="signin"){assert.ok(await page.getByLabel("Access code").isVisible());assert.ok(await page.getByRole("button",{name:"Sign in",exact:true}).isVisible());const box=await page.getByLabel("Access code").boundingBox();assert.ok(box.height>=44);if(width<=390)assert.ok(box.width>=width-80&&box.y<550,"Sign in form too narrow or too low");}
    if(name==="home"){
+    // The search belongs to the hero, not a detached navigation strip.
+    assert.equal(await page.locator(".sch-hero-copy [role=search]").count(),1);
+    assert.equal(await page.locator(".sch-search-row").count(),0);
+    assert.ok(await page.getByRole("link",{name:"Explore all study plans"}).isVisible());
+    assert.ok(await page.getByRole("link",{name:"View all courses"}).isVisible());
+    assert.equal(await page.locator(".sch-formats strong").count(),8);
+    assert.equal(await page.locator(".sch-formats small").count(),8);
+    assert.equal(await page.locator(".sch-library").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(243, 240, 233)");
+    if(width<=390){const search=await page.getByRole("searchbox",{name:"Search courses or subjects"}).boundingBox();assert.ok(search&&search.y+search.height<=844,"Mobile hero search must remain visible");}
     await checkDiscovery(page, width);
     await page.getByRole("button",{name:"Next universities"}).click();
     await page.waitForFunction(()=>document.querySelector(".sch-institutions-rail").scrollLeft>0);
