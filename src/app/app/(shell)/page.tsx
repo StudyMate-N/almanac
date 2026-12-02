@@ -17,12 +17,13 @@ function MoreWays({ course, sprint }: { course?: Course; sprint: boolean }) {
   const { questions, cases } = useCourse(course?.id ?? "");
   const checkDone = Boolean(course) && answers.some((a) => a.mode === "check" && questions.some((q) => q.id === a.questionId));
   const items = [
-    { title: "Guided study (pilot)", sub: "Tell Almanac your goal and time; get one suggested step and the reason for it.", href: "/app/learning-compass" },
+    course && { title: "Edit study settings", sub: "Adjust your dates and study plan.", href: `/app/setup?course=${course.id}` },
     course && !checkDone && questions.length >= 5 && { title: "Take the starting check", sub: "See where you stand across the sections.", href: `/app/exam/check?course=${course.id}` },
     course && cases[0] && { title: `NGN case: ${cases[0].title}`, sub: "Six items, from cues to outcomes.", href: `/app/case/${cases[0].id}` },
     sprint && { title: "NUR-635 midterm sprint", sub: "Eight topics: lessons, practice, flashcards and simulations.", href: "/app/midterm/nur635" },
-    { title: "Ask a coach", sub: "Send a question about any page or answer.", href: "/app/coach" },
+
   ].filter(Boolean) as { title: string; sub: string; href: string }[];
+  if (!items.length) return null;
   return (
     <details className="group rounded-panel border border-border bg-canvas">
       <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 rounded-panel px-5 text-[14px] font-bold text-text [&::-webkit-details-marker]:hidden">
@@ -116,9 +117,12 @@ export default function Today() {
       ) : (
         <div className="alm-workspace-stack items-start min-[72rem]:grid-cols-[minmax(0,1fr)_minmax(16rem,.43fr)]">
           <div className="flex min-w-0 flex-col gap-4">
-            {courses.map((c) => (
-              <TodaySession key={c.id} course={c} />
-            ))}
+            {main && <TodaySession key={main.id} course={main} />}
+            {courses.length > 1 && (
+              <Link href="/app/courses" className="flex min-h-11 items-center text-sm font-semibold text-primary-hover underline underline-offset-4">
+                Study another course
+              </Link>
+            )}
             {!main && sprint && (
               <section aria-labelledby="next-sprint" className="flex flex-col gap-3 rounded-panel border border-border bg-canvas alm-card-pad">
                 <p className="text-[12px] font-semibold text-text-muted">NUR-635 Advanced Pharmacology · Midterm sprint</p>
@@ -133,9 +137,10 @@ export default function Today() {
             <MoreWays course={main} sprint={Boolean(main) && sprint} />
           </div>
           {main && (
-            <aside aria-label="Progress this week" className="flex flex-col gap-3.5">
+            <details className="rounded-panel border border-border bg-canvas">
+              <summary className="min-h-11 cursor-pointer px-5 py-3 text-sm font-bold">Progress this week</summary>
               <ThisWeek course={main} />
-            </aside>
+            </details>
           )}
         </div>
       )}

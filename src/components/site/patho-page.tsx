@@ -1,11 +1,9 @@
 import Link from "next/link";
-import {SiteHeader,SiteFooter} from "@/components/site/chrome";
 import {ALMANAC_SUPPORT_EMAIL} from "@/lib/almanac-contact";
 import {FORMAT_TINT} from "@/components/study-formats-view";
 import {publicCourseFormats,publicSectionsInside} from "@/lib/format-data";
 import type {FormatId} from "@/lib/study-formats";
 import { FORMATS } from "@/lib/platform/preview-plan";
-import { courseArtworkFor } from "@/content/course-artwork";
 
 const TILE_CYCLE:FormatId[]=["read","watch","practise","remember","see","listen","rehearse"];
 const plural=(n:number,one:string,many=`${one}s`)=>`${n} ${n===1?one:many}`;
@@ -21,7 +19,7 @@ const included=[
  ["Exam preparation","Practise applying what you have learned under timed conditions."]
 ] as const;
 
-export function PathoPage() {
+export function PathophysiologySections() {
  const sections=publicSectionsInside(ID);
  const formats=publicCourseFormats(ID);
  const prepared = (id:FormatId)=>formats.some(f=>f.format.id===id && f.status==="available");
@@ -36,24 +34,7 @@ export function PathoPage() {
   {id:"practice",legacy:"practise",label:"Practice sets",desc:"Apply your knowledge and review explanations."},
  ] as const;
  const familyRows=FORMATS.map(id=>families.find(f=>f.id===id)!);
- return <div className="alm-public min-h-screen">
-  <SiteHeader/>
-  <main>
-   <section className="alm-gradient-hero">
-    <div className="alm-wrap py-[var(--alm-page-top)]">
-     <p className="text-[12px] text-ink-muted"><Link href="/courses" className="font-bold text-violet-700">Courses</Link> / Advanced Pathophysiology</p>
-     <div className="sch-course-hero mt-4">
-      <div>
-       <div className="flex flex-wrap items-center gap-2"><span className="alm-pill alm-pill-mint">Prepared course · existing access</span><span className="alm-eyebrow">Nursing · Graduate</span></div>
-       <h1 className="mt-4 max-w-[610px]">Advanced Pathophysiology</h1>
-       <p className="mt-4 max-w-[530px] text-[15.5px] text-ink-body">Seven competencies, from homeostasis to every body system: how disease develops, shows up, complicates and varies.</p>
-       <div className="mt-6 flex flex-wrap gap-2"><Link href="/app" className="alm-action">Open learner workspace →</Link><a href="#inside" className="alm-action alm-action-secondary">Explore the outline</a></div>
-       <p className="sch-course-status mt-4 max-w-[510px] text-ink-muted">Existing approved learners retain course access. New learning orders are paused while the product is redesigned; materials remain subject to review.</p>
-      </div>
-      <figure className="sch-course-art"><img data-course-art="advanced-pathophysiology" src={courseArtworkFor("advanced-pathophysiology")} alt="Illustrative artwork for Advanced Pathophysiology" width={480} height={360}/><figcaption className="mt-2 text-xs text-ink-muted">Pathophysiology · Subject illustration</figcaption></figure>
-     </div>
-    </div>
-   </section>
+ return <>
    <section id="formats" className="alm-section scroll-mt-6 border-b border-border bg-studio" aria-labelledby="formats-title">
     <div className="alm-wrap">
      <p className="alm-eyebrow">Ways to study this course</p>
@@ -116,6 +97,5 @@ export function PathoPage() {
      </div>
     </div>
    </section>
-  </main><SiteFooter/>
- </div>;
+ </>;
 }

@@ -25,7 +25,7 @@ const SELF_COMPLETING = new Set(["reading", "activity", "summary", "video", "top
 export default function Player() {
   const { lessonId } = useParams<{ lessonId: string }>();
   const { state, answers, update, isVisible, isApproved, preview, authorizedCourses } = useStudent();
-  const [drawer, setDrawer] = useState(false);
+  const outlineDialog = useRef<HTMLDialogElement>(null);
   const [videoFocus, setVideoFocus] = useState(false);
   const scrollToVideo = () => {
     const target = document.querySelector<HTMLElement>("[data-patho-video-anchor]");
@@ -68,7 +68,7 @@ export default function Player() {
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-    setDrawer(false);
+    outlineDialog.current?.close();
     setVideoFocus(false);
   }, [page?.id]);
 
@@ -135,7 +135,7 @@ export default function Player() {
     ? topicFormats(page, { lessons: scoped.lessons, questions: scoped.questions, cards: scoped.cards, modules: scoped.modules }, formatOptions)
     : [];
 
-  const outline = <Outline modules={modules} currentId={page.id} isDone={isDone} isOpen={isOpen} onNavigate={() => setDrawer(false)} />;
+  const outline = <Outline modules={modules} currentId={page.id} isDone={isDone} isOpen={isOpen} onNavigate={() => outlineDialog.current?.close()} />;
 
   return (
     <div className="alm-focus min-h-dvh">
@@ -164,7 +164,7 @@ export default function Player() {
             </button>
           )}
           <FocusProgress value={coursePages.length ? done / coursePages.length : 0} label={`${done} of ${coursePages.length} pages`} />
-          <button onClick={() => setDrawer(true)} className="grid h-11 w-11 flex-none place-items-center rounded-full border border-hairline text-[18px] text-ink hover:bg-mist lg:hidden" aria-haspopup="dialog" aria-label="Course outline">
+          <button onClick={() => outlineDialog.current?.showModal()} className="grid h-11 w-11 flex-none place-items-center rounded-full border border-hairline text-[18px] text-ink hover:bg-mist lg:hidden" aria-haspopup="dialog" aria-label="Course outline">
             ☰
           </button>
         </div>
@@ -175,20 +175,23 @@ export default function Player() {
         </div>
       )}
 
-      {drawer && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Course outline">
-          <button className="absolute inset-0 bg-ink/40" aria-label="Close the outline" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[min(360px,88vw)] flex-col bg-ground shadow-xl">
-            <div className="flex items-center justify-between px-4 py-3">
-              <p className="font-display text-lg font-semibold">Course outline</p>
-              <button onClick={() => setDrawer(false)} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full bg-white">
+      <dialog
+        ref={outlineDialog}
+        aria-labelledby="course-outline-title"
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(360px,88vw)] max-w-none bg-ground text-ink backdrop:bg-ink/40"
+      >
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-between px-4 py-3">
+            <h2 id="course-outline-title" className="font-display text-lg font-semibold">Course outline</h2>
+            <form method="dialog">
+              <button aria-label="Close the outline" className="grid h-11 w-11 place-items-center rounded-full bg-white">
                 <XIcon size={16} />
               </button>
-            </div>
-            <div data-outline-scroll className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">{outline}</div>
+            </form>
           </div>
+          <div data-outline-scroll className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">{outline}</div>
         </div>
-      )}
+      </dialog>
 
       {videoFocus && containsVideo && open && (
         <button type="button" onClick={scrollToVideo} aria-label="Return to the current video"
@@ -260,8 +263,8 @@ export default function Player() {
               )
             )}
 
-            {open && (
-              <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-hairline pt-5 text-[13px] text-ink-muted xl:hidden">
+            {open && videoFocus && (
+              <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-hairline pt-5 text-[13px] text-ink-muted">
                 <TutorButton lessonId={page.id} label="Ask the tutor about this page" />
                 <ReportButton itemId={page.id} itemType="page" />
                 {page.source && <span className="basis-full pt-1 text-[13px]">Source: {page.source}</span>}
@@ -288,7 +291,7 @@ export default function Player() {
             </div>
           </article>
         </main>
-        {!videoFocus && <aside className="sticky top-[80px] hidden h-[calc(100dvh-100px)] flex-col gap-4 overflow-y-auto xl:flex">
+        {!videoFocus && open && <aside aria-label="Lesson resources" className="min-w-0 space-y-4 lg:col-start-2 xl:sticky xl:top-[80px] xl:col-start-3 xl:max-h-[calc(100dvh-100px)] xl:self-start xl:overflow-y-auto">
           <div id="player-chapters" className="empty:hidden" />
           {page.source && (
             <details className="rounded-[16px] border border-hairline bg-white p-4">
@@ -296,13 +299,13 @@ export default function Player() {
               <p className="mt-3 text-[13px] leading-normal text-ink-body">{page.source}</p>
             </details>
           )}
-          <section className="flex flex-col gap-2 rounded-[16px] border border-hairline bg-white p-4 [&_button]:min-h-11 [&_button]:w-full [&_button]:justify-center [&_button]:rounded-[12px]">
-            <p className="text-[11px] font-extrabold tracking-[.12em] text-ink-muted">STUCK?</p>
+          <details className="rounded-[16px] border border-hairline bg-white px-4 [&_button]:min-h-11 [&_button]:w-full [&_button]:justify-center [&_button]:rounded-[12px]">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-text">Lesson help and feedback</summary>
             <TutorButton lessonId={page.id} label="Ask the tutor about this page" />
-            <div className="text-center">
+            <div className="pb-2 text-center">
               <ReportButton itemId={page.id} itemType="page" />
             </div>
-          </section>
+          </details>
         </aside>}
       </div>
     </div>

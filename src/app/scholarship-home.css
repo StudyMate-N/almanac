@@ -130,3 +130,29 @@
 .sch-testimonial blockquote{font:400 var(--alm-card-size)/1.4 var(--font-display)}
 .sch-testimonial figcaption{font-size:14px;font-weight:600;margin-top:1rem}
 .sch-testimonial figcaption span{display:block;font-weight:400;color:var(--muted)}
+
+/* MVP convergence: discovery belongs inside the editorial hero. Keep the
+   existing original artwork, brand typography and tested rail geometry. */
+.sch-hero-field{background:radial-gradient(ellipse at 14% 0%,#f3e7d5 0%,transparent 62%),var(--paper);border-bottom:1px solid var(--rule)}
+.sch-hero-field .sch-hero{padding-block:clamp(1.75rem,3.4vw,3.5rem)}
+.sch-hero-copy{min-width:0}
+.sch-hero-search{width:100%;max-width:35rem;margin-top:1.25rem;box-shadow:0 3px 12px #15263b0a}
+.sch-hero-search input:focus-visible{outline:3px solid var(--cobalt);outline-offset:-2px;border-radius:4px}
+.sch-hero-browse,.sch-gallery-all{color:var(--cobalt);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.sch-hero-browse{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;margin-top:.375rem;font-size:14px}
+.sch-hero-field .sch-hero-copy>.sch-note{margin-top:.25rem}
+.sch-hero-field .sch-aperture{background:transparent}
+.sch-hero-field .sch-visual{max-width:31rem}
+/* Soft paper for dense format information; expressive contrast stays in art. */
+.sch-library{background:#f3f0e9;color:var(--ink);border-block:1px solid var(--rule)}
+.sch-library .sch-kicker{color:var(--cobalt)}
+.sch-library .sch-section-intro,.sch-library .sch-note{color:var(--muted)}
+.sch-formats div,.sch-subjects a{border-color:var(--rule)}
+.sch-formats div{align-items:flex-start;min-width:0}
+.sch-formats span{color:var(--cobalt);padding-top:3px;flex:none}
+.sch-formats p{min-width:0;line-height:1.35}
+.sch-formats strong{display:block;font-weight:600}
+.sch-formats small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.sch-subjects a>span{font-weight:600}
+@media(max-width:47.999rem){.sch-hero-field .sch-hero{padding-block:1.75rem}.sch-hero-search{max-width:100%}}
+@media(max-width:27.999rem){.sch-formats{grid-template-columns:minmax(0,1fr)}}

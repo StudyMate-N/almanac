@@ -43,7 +43,7 @@ export async function rpc<T>(fn: string, args: Record<string, unknown> = {}, ini
 export function friendlyError(e: unknown): string {
   if (e instanceof ApiError) {
     if (e.message === "invalid_code") return "That code didn't work. Check it and try again.";
-    if (e.message === "offline") return "You seem to be offline. Your work is saved on this device and will sync later.";
+    if (e.message === "offline") return "Could not connect. Try again when you have a connection.";
     if (e.unauthorized) return "Your session has ended. Please sign in again.";
     if (e.message === "too_many_open") return "You have 10 open coach questions. Wait for a reply before asking more.";
     if (e.message === "not_reviewer") return "Only the nurse reviewer can approve content.";

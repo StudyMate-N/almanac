@@ -84,3 +84,93 @@
 
 /* Video play button pulse (design 7a/14a). */
 @keyframes almPulse{0%{box-shadow:0 0 0 4px #FFE9DC,0 0 0 4px rgba(242,113,28,.45)}70%,100%{box-shadow:0 0 0 4px #FFE9DC,0 0 0 16px rgba(242,113,28,0)}}
+
+.alm-workspace .alm-workspace-main { padding-block-end: 2rem; }
+
+/* One navigation landmark and link set across viewport sizes. */
+.alm-workspace .alm-workspace-navigation {
+ width: 100%;
+ flex: none;
+ background: #fffdf7;
+ border-block-end: 1px solid var(--color-border);
+ color: #234338;
+}
+.alm-workspace-navigation-inner {
+ display: flex;
+ flex-direction: column;
+ gap: .75rem;
+ padding: .75rem var(--alm-gutter);
+}
+.alm-workspace-primary-nav {
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ gap: .125rem;
+}
+.alm-workspace-nav-link,
+.alm-workspace-navigation summary {
+ min-height: 44px;
+ padding: .375rem .625rem;
+ border-radius: .625rem;
+ font-weight: 650;
+ color: inherit;
+}
+.alm-workspace-nav-link {
+ display: flex;
+ align-items: center;
+ gap: .375rem;
+}
+.alm-workspace-primary-nav .alm-workspace-nav-link {
+ flex-direction: column;
+ justify-content: center;
+ padding-inline: .125rem;
+ font-size: .8125rem;
+}
+.alm-workspace-navigation summary { cursor: pointer; align-content: center; }
+.alm-workspace-tool-links { padding-inline-start: .5rem; }
+.alm-workspace-nav-link:hover,
+.alm-workspace-nav-link[aria-current],
+.alm-workspace-navigation summary:hover { background: #e5ece1; }
+.alm-workspace :where(a, summary, button, main):focus-visible {
+ outline: 2px solid #245b4a;
+ outline-offset: 2px;
+}
+.alm-workspace-skip {
+ position: absolute;
+ z-index: 30;
+ inset-block-start: .5rem;
+ inset-inline-start: .5rem;
+ padding: .75rem;
+ background: #fffdf7;
+ color: #234338;
+}
+.alm-workspace-skip:not(:focus) { clip-path: inset(50%); }
+
+@media (min-width: 64rem) {
+ .alm-workspace .alm-workspace-navigation {
+  width: var(--alm-sidebar-width);
+  border-block-end: 0;
+  border-inline-end: 1px solid var(--color-border);
+ }
+ .alm-workspace-navigation-inner {
+  position: sticky;
+  inset-block-start: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 1rem .75rem;
+ }
+ .alm-workspace-primary-nav { grid-template-columns: 1fr; }
+ .alm-workspace-primary-nav .alm-workspace-nav-link {
+  flex-direction: row;
+  justify-content: flex-start;
+  padding-inline: .625rem;
+  font-size: inherit;
+ }
+}
+
+.alm-workspace .alm-today-session {
+ background: #fffdf8;
+ border-color: #d5ddce;
+}
+.alm-workspace .alm-today-start { background: #284d3b; color: #fff; }
+.alm-workspace .alm-today-start:hover { background: #1e3a2d; }
+.alm-workspace .alm-today-activity { font-size: clamp(1.375rem, 2.2vw, 1.625rem); }

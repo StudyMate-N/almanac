@@ -27,10 +27,19 @@ try{
    await page.locator("h1").filter({hasText:headline}).first().waitFor({timeout:15000});await page.evaluate(()=>document.fonts.ready);
    const checks=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,scale:window.visualViewport?.scale,heading:getComputedStyle(document.querySelector("h1")).fontSize,headingFont:getComputedStyle(document.querySelector("h1")).fontFamily,bodyFont:getComputedStyle(document.querySelector("body")).fontFamily,loadedFonts:[...document.fonts].filter(f=>f.status==="loaded").map(f=>f.family),ink:getComputedStyle(document.querySelector("h1")).color,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute("src"))}));
    assert.ok(checks.scroll<=checks.width+1,name+" horizontal overflow at "+width+": "+JSON.stringify(checks));assert.equal(checks.width,width,name+" viewport width");
-   assert.ok(parseFloat(checks.heading)>=30,name+" tiny heading");assert.ok(checks.headingFont.includes("Newsreader Variable")&&checks.loadedFonts.some(f=>f.includes("Newsreader Variable")),name+" editorial font missing");assert.ok(checks.loadedFonts.some(f=>f.includes("Instrument Sans Variable")),name+" interface font missing");assert.equal(checks.ink,"rgb(21, 38, 59)",name+" brand ink");assert.deepEqual(checks.broken,[],name+" broken image");
+   assert.ok(parseFloat(checks.heading)>=30,name+" tiny heading");assert.ok(checks.headingFont.includes("Newsreader Variable")&&checks.loadedFonts.some(f=>f.includes("Newsreader Variable")),name+" editorial font missing");assert.ok(checks.loadedFonts.some(f=>f.includes("Instrument Sans Variable")),name+" interface font missing");assert.equal(checks.ink,name==="patho"||name==="pharm"?"rgb(37, 62, 51)":"rgb(21, 38, 59)",name+" brand ink");assert.deepEqual(checks.broken,[],name+" broken image");
    if(name==="patho")assert.equal(await page.locator(".sch-course-formats li").count(),8);
    if(name==="signin"){assert.ok(await page.getByLabel("Access code").isVisible());assert.ok(await page.getByRole("button",{name:"Sign in",exact:true}).isVisible());const box=await page.getByLabel("Access code").boundingBox();assert.ok(box.height>=44);if(width<=390)assert.ok(box.width>=width-80&&box.y<550,"Sign in form too narrow or too low");}
    if(name==="home"){
+    // The search belongs to the hero, not a detached navigation strip.
+    assert.equal(await page.locator(".sch-hero-copy [role=search]").count(),1);
+    assert.equal(await page.locator(".sch-search-row").count(),0);
+    assert.ok(await page.getByRole("link",{name:"Explore all study plans"}).isVisible());
+    assert.ok(await page.getByRole("link",{name:"View all courses"}).isVisible());
+    assert.equal(await page.locator(".sch-formats strong").count(),8);
+    assert.equal(await page.locator(".sch-formats small").count(),8);
+    assert.equal(await page.locator(".sch-library").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(243, 240, 233)");
+    if(width<=390){const search=await page.getByRole("searchbox",{name:"Search courses or subjects"}).boundingBox();assert.ok(search&&search.y+search.height<=844,"Mobile hero search must remain visible");}
     await checkDiscovery(page, width);
     await page.getByRole("button",{name:"Next universities"}).click();
     await page.waitForFunction(()=>document.querySelector(".sch-institutions-rail").scrollLeft>0);
