@@ -26,3 +26,18 @@ Create a dedicated directory with mode `0700` on private persistent storage outs
 The importer stages the exact byte stream it verifies, flushes the asset and provenance receipt, then installs each version atomically. Each resource is independent. Valid versions survive a mixed batch and a restart. Re-running the same version and metadata verifies the stored bytes again. Changing bytes or review metadata requires a new version. Provenance stays in the private receipt. Console output carries status and digests without source references. An interrupted process can leave an `incoming-*` directory outside the committed version names. Inspect and remove abandoned directories only after confirming the importing process has stopped.
 
 This operator path uses local filesystem permissions. Hosted private storage, staff authentication, resumable network upload, malware scanning, and a separate immutable review and release audit remain LIB-02/03/06 requirements. A receipt remains pending review even when every check passes. Synthetic tests cover the byte and metadata contract and do not establish actual holdings.
+
+## Resumable transfer to private staging
+
+The chat attachment transfer limit is separate from the operator import. Large originals can be supplied through an authorized private source, then staged with the local importer. The uploader sends audio and video from the validated quarantine version directly to Supabase Storage in 6 MiB chunks. The Next.js application receives no file body.
+
+Use an isolated staging project and a private `almanac-library-quarantine` bucket. An authorized operator must mint a signed upload token without upsert for the exact object key `libraryId/id/version/sha256.ext` from the receipt. Paths are versioned and include the digest. Keep the token in the local environment.
+
+```
+ALMANAC_LIBRARY_SUPABASE_PROJECT=<staging-project-ref> \
+  node scripts/library-upload.mjs /private/quarantine/library-id/asset-id/version
+```
+
+Set `ALMANAC_LIBRARY_SUPABASE_PUBLISHABLE_KEY` and `ALMANAC_LIBRARY_UPLOAD_TOKEN` in the same environment. The tool rechecks the quarantined file's size and SHA-256. It saves the resumable URL in a mode-0600 file next to the asset and obtains the accepted byte offset from Storage on retry. Preserve that file privately. If the provider confirms a session expired, reconcile the object state before removing the checkpoint and starting a new upload. No rights or review status changes on transfer.
+
+A 40 MiB synthetic file passed the local quarantine-to-HTTP test, including resuming after a lost response and matching the received SHA-256. Hosted staff signing, private bucket configuration, a real hosted test, remote content validation, scanning and approval remain open.
