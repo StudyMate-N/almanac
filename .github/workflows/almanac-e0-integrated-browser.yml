@@ -27,7 +27,6 @@ jobs:
       NEXT_PUBLIC_MEDIA_BASE: ""
       ALMANAC_TEST_ORIGIN: http://localhost:3000
       ALMANAC_TEST_SCREENSHOTS: ${{ github.workspace }}/e0-evidence
-      ALMANAC_TEST_AXE_JS: ${{ runner.temp }}/almanac-accessibility/node_modules/axe-core/axe.min.js
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,6 +53,7 @@ jobs:
           python -m playwright install --with-deps chromium
           python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print("ALMANAC_CHROMIUM="+p.chromium.executable_path); p.stop()' >> "$GITHUB_ENV"
           npm install --prefix "$RUNNER_TEMP/almanac-accessibility" --no-package-lock --no-audit --no-fund axe-core@4.11.1
+          printf 'ALMANAC_TEST_AXE_JS=%s\n' "$RUNNER_TEMP/almanac-accessibility/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
       - name: Exercise E0 workspace and Course Detail V4
         shell: bash
         run: |
