@@ -28,6 +28,9 @@ try{
  const partial=await run([resources[0]]);assert.equal(partial.preflightPassed,true);assert.equal(partial.missingFormats.length,7);
  const invalid=await run([{...resources[7],path:"recall.json",sha256:resources[6].sha256}]);assert.equal(invalid.resources[0].reason,"format_envelope_invalid");
  const unknown=await run([{...resources[0],rightsStatus:"unverified"}]);assert.equal(unknown.resources[0].status,"pending_review");assert.equal(unknown.publishAllowed,false);
+ const geriatrics=await run([{...resources[6],subject:"geriatric-primary-care",rightsStatus:"unverified"}]);
+ assert.equal(geriatrics.preflightPassed,true);assert.equal(geriatrics.publishAllowed,false);assert.equal(geriatrics.resources[0].status,"pending_review");
+ await bad({subject:"unregistered-subject"},"invalid_resource_metadata");
  await run([resources[0],{...resources[1],sha256:"0".repeat(64)}]);
  const mixed=await quarantine(root,store);
  assert.equal(mixed.preflightPassed,false);

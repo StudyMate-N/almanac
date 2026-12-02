@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - integration/almanac-platform-v1
+      - feat/custom-learning-orders-v1
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
@@ -20,11 +21,13 @@ jobs:
     env:
       CONTEXT: deploy-preview
       ALMANAC_PLATFORM_PREVIEW: "0"
+      ALMANAC_NR601_REVIEW: "1"
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local-synthetic-browser-fixture
       NEXT_PUBLIC_MEDIA_BASE: ""
       ALMANAC_TEST_ORIGIN: http://localhost:3000
       ALMANAC_TEST_SCREENSHOTS: ${{ github.workspace }}/e0-evidence
+      ALMANAC_TEST_AXE_JS: ${{ runner.temp }}/almanac-accessibility/node_modules/axe-core/axe.min.js
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +53,7 @@ jobs:
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
           python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print("ALMANAC_CHROMIUM="+p.chromium.executable_path); p.stop()' >> "$GITHUB_ENV"
+          npm install --prefix "$RUNNER_TEMP/almanac-accessibility" --no-package-lock --no-audit --no-fund axe-core@4.11.1
       - name: Exercise E0 workspace and Course Detail V4
         shell: bash
         run: |
@@ -69,6 +73,7 @@ jobs:
           python scripts/check-workspace-browser.py | tee "$ALMANAC_TEST_SCREENSHOTS/workspace.txt"
           python scripts/check-course-v4-browser.py | tee "$ALMANAC_TEST_SCREENSHOTS/course-v4.txt"
           python scripts/check-learner-sync-browser.py | tee "$ALMANAC_TEST_SCREENSHOTS/learner-sync.txt"
+          python scripts/check-nr601-workspace-browser.py | tee "$ALMANAC_TEST_SCREENSHOTS/nr601-workspace.txt"
       - name: Upload local synthetic evidence
         if: always()
         uses: actions/upload-artifact@v4

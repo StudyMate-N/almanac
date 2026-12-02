@@ -6,6 +6,7 @@ import { resolve, relative, sep, extname, isAbsolute } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { TextDecoder } from "node:util";
 export const formats=["guide","audio","video","slides","concept-map","visual-summary","recall","practice"];
+const subjects=["pathophysiology","pharmacology","geriatric-primary-care"];
 const extensions={guide:[".md",".txt",".pdf"],audio:[".mp3",".wav",".m4a"],video:[".mp4",".webm"],slides:[".pdf",".pptx"],"concept-map":[".png",".jpg",".jpeg",".pdf"],"visual-summary":[".png",".jpg",".jpeg",".pdf"],recall:[".json"],practice:[".json"]};
 const id=x=>typeof x==="string"&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(x);
 const digest=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
@@ -34,7 +35,7 @@ async function readManifest(root){
  try{if(st.size<2||st.size>MAX_MANIFEST)fail("manifest_size");const bytes=await h.readFile();if(bytes.length>MAX_MANIFEST)fail("manifest_size");return JSON.parse(utf8.decode(bytes))}finally{await h.close()}
 }
 function shape(r){
- if(!obj(r)||!id(r.id)||!version(r.version)||!id(r.objectiveId)||!["pathophysiology","pharmacology"].includes(r.subject)||!["undergraduate","graduate"].includes(r.level)||!formats.includes(r.format)||!safePath(r.path)||!digest(r.sha256)||!str(r.sourceRef,500)||!["owned_original","permission_confirmed","open_licensed","unverified","link_only"].includes(r.rightsStatus))return false;
+ if(!obj(r)||!id(r.id)||!version(r.version)||!id(r.objectiveId)||!subjects.includes(r.subject)||!["undergraduate","graduate"].includes(r.level)||!formats.includes(r.format)||!safePath(r.path)||!digest(r.sha256)||!str(r.sourceRef,500)||!["owned_original","permission_confirmed","open_licensed","unverified","link_only"].includes(r.rightsStatus))return false;
  return !("approved" in r)&&!("status" in r)&&!("released" in r);
 }
 function envelope(ext,head,text,format){
