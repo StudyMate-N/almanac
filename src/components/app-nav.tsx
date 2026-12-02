@@ -23,9 +23,6 @@ import { planFor, weekToday } from "@/lib/plan";
 import { useStudent } from "@/lib/store";
 import { useDueCount } from "@/lib/use-cards";
 
-/* Workspace navigation (design handoff 6a/6b, "Uniformity rules").
-   Set and order: Today · Courses · Practice · Cards [due] · Progress · Orders · Ask a coach. */
-
 type Item = {
   href: string;
   label: string;
@@ -33,7 +30,7 @@ type Item = {
   match: (p: string) => boolean;
 };
 
-const items: Item[] = [
+const primaryItems: Item[] = [
   {
     href: "/app",
     label: "Today",
@@ -42,7 +39,7 @@ const items: Item[] = [
   },
   {
     href: "/app/courses",
-    label: "Courses",
+    label: "Library",
     Icon: NavCourses,
     match: (p) =>
       p.startsWith("/app/courses") ||
@@ -59,20 +56,29 @@ const items: Item[] = [
       p.startsWith("/app/case"),
   },
   {
+    href: "/app/progress",
+    label: "Progress",
+    Icon: NavProgress,
+    match: (p) => p.startsWith("/app/progress"),
+  },
+];
+
+const studyTools: Item[] = [
+  {
+    href: "/app/learning-compass",
+    label: "Guided study",
+    Icon: NavCourses,
+    match: (p) => p === "/app/learning-compass",
+  },
+  {
     href: "/app/review",
     label: "Cards",
     Icon: NavCards,
     match: (p) => p.startsWith("/app/review"),
   },
   {
-    href: "/app/progress",
-    label: "Progress",
-    Icon: NavProgress,
-    match: (p) => p.startsWith("/app/progress"),
-  },
-  {
     href: "/app/orders",
-    label: "Orders",
+    label: "My packages",
     Icon: NavOrders,
     match: (p) => p.startsWith("/app/orders"),
   },
@@ -219,7 +225,7 @@ function CourseWidget({ courseId }: { courseId: string }) {
   );
 }
 
-export function Sidebar() {
+export function WorkspaceNavigation() {
   const pathname = usePathname();
   const due = useDueCount();
   const ordersNew = useOrdersNew();
@@ -227,138 +233,51 @@ export function Sidebar() {
   const owned = openCourses.filter(
     (c) => authorizedCourses.includes(c.id) && modulesInCourse(c.id).length > 0,
   );
-  const row = (active: boolean) =>
-    `flex h-10 items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] ${active ? "bg-lilac font-extrabold text-violet-deep" : "font-semibold text-ink-body hover:bg-mist"}`;
+  const tools = authorizedCourses.includes("advanced-pharmacology")
+    ? [...studyTools, {
+        href: "/app/midterm/nur635",
+        label: "NUR-635 midterm",
+        Icon: NavCourses,
+        match: (p: string) => p.startsWith("/app/midterm/nur635"),
+      }]
+    : studyTools;
+
+  function renderLink({ href, label, Icon, match }: Item) {
+    const active = match(pathname);
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-current={active ? (pathname === href ? "page" : "location") : undefined}
+        className="alm-workspace-nav-link"
+      >
+        <span aria-hidden="true" className="grid size-5 flex-none place-items-center">
+          <Icon />
+        </span>
+        <span>{label}</span>
+        {href === "/app/review" && due > 0 && <Badge kind="due">{due} due</Badge>}
+        {href === "/app/orders" && ordersNew && <Badge kind="new">New</Badge>}
+      </Link>
+    );
+  }
+
   return (
-    <div className="alm-workspace-sidebar hidden flex-none border-r border-[#EEEBF7] bg-white lg:block">
-      <aside className="sticky top-0 flex h-dvh flex-col gap-4 px-3 py-4">
-        <div className="px-2">
-          <Logo href="/app" size={24} textClass="text-[20px]" />
-        </div>
-        <nav aria-label="Main" className="flex flex-col gap-0.5">
-          {items.map(({ href, label, Icon, match }) => {
-            const active = match(pathname);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={row(active)}
-              >
-                <span
-                  className={`grid h-5 w-5 flex-none place-items-center ${active ? "" : "opacity-85"}`}
-                >
-                  <Icon />
-                </span>
-                <span className="flex-1">{label}</span>
-                {label === "Cards" && due > 0 && (
-                  <Badge kind="due">{due}</Badge>
-                )}
-                {label === "Orders" && ordersNew && (
-                  <Badge kind="new">New</Badge>
-                )}
-              </Link>
-            );
-          })}
-          {authorizedCourses.includes("advanced-pharmacology") && (
-            <Link
-              href="/app/midterm/nur635"
-              aria-current={
-                pathname.startsWith("/app/midterm/nur635") ? "page" : undefined
-              }
-              className={row(pathname.startsWith("/app/midterm/nur635"))}
-            >
-              <span className="grid h-5 w-5 flex-none place-items-center opacity-85">
-                <NavCourses />
-              </span>
-              NUR-635 midterm
-            </Link>
-          )}
+    <aside className="alm-workspace-sidebar alm-workspace-navigation">
+      <div className="alm-workspace-navigation-inner">
+        <Logo href="/app" size={24} textClass="text-[20px]" />
+        <nav aria-label="Workspace">
+          <div className="alm-workspace-primary-nav">{primaryItems.map(renderLink)}</div>
+          <details key={pathname} open={tools.some(({ match }) => match(pathname))}>
+            <summary>More study tools</summary>
+            <div className="alm-workspace-tool-links">{tools.map(renderLink)}</div>
+          </details>
         </nav>
-        <div className="mt-auto flex flex-col gap-2">
-          <Link
-            href="/app/coach"
-            className="flex h-10 items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] font-semibold text-ink-body hover:bg-mist"
-          >
-            <span className="grid h-5 w-5 flex-none place-items-center">
-              <NavCoach />
-            </span>
-            Ask a coach
-          </Link>
-          {owned.map((c) => (
-            <CourseWidget key={c.id} courseId={c.id} />
-          ))}
-        </div>
-      </aside>
-    </div>
-  );
-}
-
-/** Mobile bottom tabs: Today · Courses · Practice · Cards · Progress (Orders and coach sit in the top bar). */
-export function TabBar() {
-  const pathname = usePathname();
-  const due = useDueCount();
-  return (
-    <nav
-      aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-[#EEEBF7] bg-white px-1.5 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] lg:hidden"
-    >
-      {items.slice(0, 5).map(({ href, label, Icon, match }) => {
-        const active = match(pathname);
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={`flex min-h-12 flex-col items-center justify-center gap-1 text-[11px] ${active ? "font-extrabold text-violet-deep" : "font-semibold text-ink-muted"}`}
-          >
-            <span
-              className={`relative grid h-7 w-11 place-items-center rounded-full ${active ? "bg-lilac" : ""}`}
-              aria-hidden="true"
-            >
-              <Icon />
-              {label === "Cards" && due > 0 && (
-                <span className="absolute -top-1.5 right-0 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-white bg-[#F2711C] px-1 text-[10px] leading-none font-extrabold text-white">
-                  {due}
-                </span>
-              )}
-            </span>
-            {label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-/** Mobile 56px top bar: logo, Ask a coach, Orders (an orange dot when something changed). */
-export function MobileTopBar() {
-  const ordersNew = useOrdersNew();
-  return (
-    <div className="alm-workspace-topbar sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#EEEBF7] bg-white px-4 lg:hidden">
-      <Logo href="/app" size={26} textClass="text-[21px]" />
-      <div className="flex gap-1">
-        <Link
-          href="/app/coach"
-          aria-label="Ask a coach"
-          className="grid h-11 w-11 place-items-center rounded-full hover:bg-mist"
-        >
-          <NavCoach />
-        </Link>
-        <Link
-          href="/app/orders"
-          aria-label={ordersNew ? "Orders, something has changed" : "Orders"}
-          className="relative grid h-11 w-11 place-items-center rounded-full hover:bg-mist"
-        >
-          <NavOrders />
-          {ordersNew && (
-            <span
-              className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-[#F2711C]"
-              aria-hidden="true"
-            />
-          )}
-        </Link>
+        {owned.length > 0 && (
+          <div className="mt-auto hidden flex-col gap-2 lg:flex">
+            {owned.map((c) => <CourseWidget key={c.id} courseId={c.id} />)}
+          </div>
+        )}
       </div>
-    </div>
+    </aside>
   );
 }

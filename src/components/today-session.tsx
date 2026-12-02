@@ -47,7 +47,10 @@ export function useTodaySession(course: Course) {
       : { key: "read", verb: "Read", text: "Every topic is done", minutes: 0, done: true };
 
   // Answer: the quiz after the last finished topic if it isn't done, otherwise the weakest topic.
-  const answeredToday = new Set(answers.filter((a) => (a.mode === "tutor" || a.mode === "exam") && isToday(a.at)).map((a) => a.questionId)).size;
+  const questionIds = new Set(questions.map((q) => q.id));
+  const answeredToday = new Set(answers
+    .filter((a) => questionIds.has(a.questionId) && (a.mode === "tutor" || a.mode === "exam") && isToday(a.at))
+    .map((a) => a.questionId)).size;
   const lastDone = topics.filter((t) => doneAt(t)).sort((a, b) => doneAt(b)!.localeCompare(doneAt(a)!))[0];
   // The page after the last finished topic is its lesson quiz only when that topic ends the lesson.
   const after = lastDone ? pages.slice(pages.indexOf(lastDone) + 1).find((p) => p.moduleId === lastDone.moduleId && (p.kind === "quiz" || p.kind === "topic")) : undefined;
@@ -58,6 +61,7 @@ export function useTodaySession(course: Course) {
   if (answeredToday >= 5 || (quiz && isToday(doneAt(quiz)))) answer = { key: "answer", verb: "Answer", text: `${answeredToday} question${answeredToday === 1 ? "" : "s"} today`, minutes: 0, done: true };
   else if (openQuiz) answer = { key: "answer", verb: "Answer", text: openQuiz.title, minutes: minutesFor(openQuiz), href: `/app/learn/${openQuiz.id}`, done: false };
   else if (weakest) answer = { key: "answer", verb: "Answer", text: `5 questions from your weakest topic, ${weakest.topic}`, minutes: 6, href: `/app/practice/weak?n=5&topic=${encodeURIComponent(weakest.topic)}`, done: false };
+  else if (!questions.length) answer = { key: "answer", verb: "Answer", text: "No practice questions released", minutes: 0, done: true };
   else {
     const mod = (nextTopic ?? topics[0]).moduleId;
     answer = { key: "answer", verb: "Answer", text: "5 questions you haven't seen", minutes: 6, href: `/app/practice/custom?m=${mod}&t=all&l=all&p=new&n=5&mode=tutor&timer=0`, done: false };
@@ -111,7 +115,7 @@ export function TodaySession({ course }: { course: Course }) {
   // Explicit state, never a dead end: nothing reviewed and open yet in this course.
   if (!s)
     return (
-      <section aria-labelledby={`next-${course.id}`} className="flex flex-col gap-3 rounded-panel border border-border bg-canvas alm-card-pad">
+      <section aria-labelledby={`next-${course.id}`} className="flex flex-col gap-3 alm-today-session rounded-panel border border-border bg-canvas alm-card-pad">
         <p className="text-[12px] font-semibold text-text-muted">{course.title}</p>
         <h2 id={`next-${course.id}`} className="font-display text-[22px] font-bold tracking-[-.03em] text-text">
           No lessons are open yet
@@ -126,14 +130,14 @@ export function TodaySession({ course }: { course: Course }) {
   const doneCount = rows.length - left.length;
   const where = [course.title, here && here.kind === "section" ? `Section ${here.number} · ${here.title}` : here?.title, plan && week ? `Week ${week} of ${plan.courseWeeks}` : null].filter(Boolean);
   return (
-    <section aria-labelledby={`next-${course.id}`} className="flex flex-col gap-5 rounded-panel border border-border bg-canvas alm-card-pad">
+    <section aria-labelledby={`next-${course.id}`} className="flex flex-col gap-5 alm-today-session rounded-panel border border-border bg-canvas alm-card-pad">
       <div className="flex flex-col gap-1.5">
         <p className="text-[12px] font-semibold text-text-muted">
           <span className="sr-only">Where you are: </span>
           {where.join(" · ")}
         </p>
         <p className="text-[11px] font-extrabold tracking-[.12em] text-primary-hover uppercase">{next ? "Your next step" : "Today"}</p>
-        <h2 id={`next-${course.id}`} className="font-display text-[var(--alm-card-size)] leading-tight font-bold tracking-[-.03em] text-text">
+        <h2 id={`next-${course.id}`} className="alm-today-activity font-display leading-tight font-bold tracking-[-.03em] text-text">
           {next ? next.text : "You're done for today"}
         </h2>
         <p className="text-[14px] text-text-body">
@@ -141,12 +145,13 @@ export function TodaySession({ course }: { course: Course }) {
             ? `${verbLabel[next.key]} · about ${next.minutes} min${left.length > 1 ? `, then ${left.length - 1} more step${left.length > 2 ? "s" : ""} (${minutes} min in all)` : ""}.`
             : "Everything planned for today is finished. Your next session appears here tomorrow."}
         </p>
+        <p className="text-[13px] text-text-muted">{doneCount} of {rows.length} done today</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         {next ? (
-          <Link href={next.href!} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-bold text-white transition-colors duration-150 hover:bg-primary-hover">
-            Start: {next.verb.toLowerCase()} <span aria-hidden="true">→</span>
+          <Link href={next.href!} className="alm-today-start inline-flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-bold text-white transition-colors duration-150 hover:bg-primary-hover">
+            Start {next.verb === "Read" ? "reading" : next.verb === "Answer" ? "practice" : "review"} <span aria-hidden="true">→</span>
           </Link>
         ) : (
           <span className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-success-tint px-6 text-[15px] font-bold text-success">
@@ -156,8 +161,8 @@ export function TodaySession({ course }: { course: Course }) {
       </div>
 
       {alternatives.length > 0 && (
-        <div className="-mt-1 flex flex-wrap items-center gap-2">
-          <span className="text-[12.5px] text-text-muted">Or study it another way:</span>
+        <details>
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-text-body">Study it another way</summary>
           <ul className="flex flex-wrap gap-2">
             {alternatives.map((f) => (
               <li key={f.format.id}>
@@ -173,11 +178,11 @@ export function TodaySession({ course }: { course: Course }) {
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       )}
 
-      <div className="flex flex-col gap-3 border-t border-border pt-4">
-        <h3 className="text-[12px] font-bold text-text-muted">Today&apos;s plan</h3>
+      <details className="border-t border-border">
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-text-body">Today&apos;s plan</summary>
         <ol className="flex flex-col gap-1">
           {rows.map((r) => {
             const inner = (
@@ -212,19 +217,15 @@ export function TodaySession({ course }: { course: Course }) {
             );
           })}
         </ol>
-      </div>
+      </details>
 
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-4 text-[13px] text-text-body">
-        <span>
-          <span className="sr-only">Progress: </span>
-          {doneCount} of {rows.length} done today
-        </span>
-        {exam && (
+      {exam && (
+        <p className="border-t border-border pt-4 text-[13px] text-text-body">
           <Link href={exam.href} className="inline-flex min-h-[44px] items-center font-semibold text-primary-hover underline decoration-primary/30 underline-offset-4 hover:decoration-primary sm:min-h-0">
             {exam.days === 0 ? `${exam.label} is today` : `${exam.label} in ${exam.days} ${exam.days === 1 ? "day" : "days"}`} · practise the simulation
           </Link>
-        )}
-      </p>
+        </p>
+      )}
     </section>
   );
 }
