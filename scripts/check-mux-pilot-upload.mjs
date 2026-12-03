@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { publish } from "./mux-pilot.mjs";
+import { publish, verifyReady } from "./mux-pilot.mjs";
 
 const directory = await mkdtemp(join(tmpdir(), "almanac-mux-"));
 const env = { ALMANAC_MUX_PILOT_FREE: "1", MUX_TOKEN_ID: "fixture-token", MUX_TOKEN_SECRET: "fixture-secret" };
@@ -17,6 +17,7 @@ let failed = false;
 let unexpectedPolicy = false;
 let unexpectedHost = false;
 let missingTestFlag = false;
+let captionsReady = true;
 const uploadOrigins = new Map([
   ["test-motion", "https://direct-uploads-oci-us-phoenix-1-vop1.mux.com"],
   ["test-colour", "https://storage.googleapis.com"],
@@ -59,6 +60,7 @@ async function mock(url, options) {
   return Response.json({ data: {
     status: "ready", test: true, passthrough: `almanac-pilot:${destination}`,
     playback_ids: [{ policy: unexpectedPolicy ? "public" : "signed", id: `signed-${destination}` }],
+    tracks: [{ type: "text", language_code: "en", status: captionsReady ? "ready" : "preparing" }],
   } });
 }
 
@@ -81,12 +83,31 @@ try {
   assert.deepEqual(await publish(directory, env, mock), results);
   assert.equal(createCount, 3);
   assert.equal(transfers, 3);
+  const manifest = join(directory, "ready-assets.json");
+  await writeFile(manifest, JSON.stringify(results), { mode: 0o600, flag: "wx" });
+  let reads = 0;
+  const readOnly = async (url, options) => {
+    assert.equal(options.method, "GET");
+    assert.equal(options.redirect, "error");
+    reads++;
+    return mock(url, options);
+  };
+  assert.equal(await verifyReady(directory, env, readOnly), 3);
+  assert.equal(reads, 6);
+  captionsReady = false;
+  await assert.rejects(verifyReady(directory, env, readOnly), /captions are not ready/);
+  captionsReady = true;
   unexpectedPolicy = true;
   await assert.rejects(publish(directory, env, mock), /Signed test clip/);
+  await assert.rejects(verifyReady(directory, env, readOnly), /Signed test clip/);
   unexpectedPolicy = false;
+  await writeFile(manifest, JSON.stringify(results.map((clip, index) =>
+    index === 0 ? { ...clip, playbackId: "different" } : clip
+  )));
+  await assert.rejects(verifyReady(directory, env, readOnly), /reference differs/);
   await writeFile(join(directory, "test-motion.mp4"), "different bytes");
   await assert.rejects(publish(directory, env, mock), /checksum/);
-  console.log("Mux pilot upload fixture passed: three signed test assets, checksum, retry and no duplicate uploads.");
+  console.log("Mux pilot fixture passed: signed test assets, upload retry, and read-only verification of policy, captions and references.");
 } finally {
   await rm(directory, { recursive: true, force: true });
 }

@@ -39,16 +39,18 @@ async function prepare(directory) {
   console.log("Prepared three private eight-second synthetic fixtures.");
 }
 
-export async function publish(directory, env = process.env, fetcher = fetch) {
+async function requirePrivateDirectory(directory) {
+  const stat = await lstat(directory);
+  if (!stat.isDirectory() || stat.mode & 0o077) throw new Error("Pilot directory must be private.");
+}
+
+function pilotApi(env, fetcher) {
   const { ALMANAC_MUX_PILOT_FREE, MUX_TOKEN_ID, MUX_TOKEN_SECRET } = env;
   if (ALMANAC_MUX_PILOT_FREE !== "1" || !MUX_TOKEN_ID || !MUX_TOKEN_SECRET) {
     throw new Error("A dedicated Mux Free environment and its Video access credentials are required.");
   }
-  const stat = await lstat(directory);
-  if (!stat.isDirectory() || stat.mode & 0o077) throw new Error("Pilot directory must be private.");
-  const fixtures = await readPrivate(join(directory, "fixtures.json"));
   const authorization = "Basic " + Buffer.from(`${MUX_TOKEN_ID}:${MUX_TOKEN_SECRET}`).toString("base64");
-  async function api(path, body) {
+  return async (path, body) => {
     const response = await fetcher(new URL(path, apiOrigin), {
       method: body ? "POST" : "GET",
       headers: { Authorization: authorization, "Content-Type": "application/json" },
@@ -58,7 +60,54 @@ export async function publish(directory, env = process.env, fetcher = fetch) {
     });
     if (!response.ok) throw new Error(`Mux API request failed (${response.status}).`);
     return (await response.json()).data;
+  };
+}
+
+function signedPlaybackId(asset, clip) {
+  const ids = asset?.playback_ids;
+  if (asset?.status !== "ready" || asset.test !== true || asset.passthrough !== `almanac-pilot:${clip.id}` ||
+      !Array.isArray(ids) || ids.length !== 1 || ids[0]?.policy !== "signed" || !validId.test(ids[0]?.id ?? "")) {
+    throw new Error("Signed test clip is still unavailable. Retry the same pilot directory.");
   }
+  return ids[0].id;
+}
+
+export async function verifyReady(directory, env = process.env, fetcher = fetch) {
+  const api = pilotApi(env, fetcher);
+  await requirePrivateDirectory(directory);
+  const manifest = await readPrivate(join(directory, "ready-assets.json"));
+  if (!Array.isArray(manifest) || manifest.length !== clips.length ||
+      !clips.every((clip, index) =>
+        manifest[index]?.id === clip.id && typeof manifest[index].playbackId === "string" &&
+        validId.test(manifest[index].playbackId)
+      ) ||
+      new Set(manifest.map(clip => clip.playbackId)).size !== clips.length) {
+    throw new Error("The pilot manifest is invalid.");
+  }
+  for (const [index, clip] of clips.entries()) {
+    const state = await readPrivate(join(directory, `${clip.id}.upload.json`));
+    if (!validId.test(state?.uploadId ?? "")) throw new Error(`No confirmed upload for ${clip.id}.`);
+    const upload = await api(`/video/v1/uploads/${state.uploadId}`);
+    if (upload?.test !== true || upload.status !== "asset_created" || !validId.test(upload.asset_id ?? "")) {
+      throw new Error(`Mux has no completed test upload for ${clip.id}.`);
+    }
+    const asset = await api(`/video/v1/assets/${upload.asset_id}`);
+    if (signedPlaybackId(asset, clip) !== manifest[index].playbackId) {
+      throw new Error(`The stored playback reference differs from Mux for ${clip.id}.`);
+    }
+    if (!Array.isArray(asset.tracks) || !asset.tracks.some(track =>
+      track?.type === "text" && track.language_code === "en" && track.status === "ready"
+    )) {
+      throw new Error(`English captions are not ready for ${clip.id}.`);
+    }
+  }
+  return clips.length;
+}
+
+export async function publish(directory, env = process.env, fetcher = fetch) {
+  const api = pilotApi(env, fetcher);
+  await requirePrivateDirectory(directory);
+  const fixtures = await readPrivate(join(directory, "fixtures.json"));
 
   const results = [];
   for (const clip of clips) {
@@ -120,12 +169,7 @@ export async function publish(directory, env = process.env, fetcher = fetch) {
       }
       if (check < 23) await pause(2500);
     }
-    const ids = asset?.playback_ids;
-    if (asset?.status !== "ready" || asset.test !== true || asset.passthrough !== `almanac-pilot:${clip.id}` ||
-      !Array.isArray(ids) || ids.length !== 1 || ids[0]?.policy !== "signed" || !validId.test(ids[0]?.id ?? "")) {
-      throw new Error("Signed test clip is still unavailable. Retry the same pilot directory.");
-    }
-    results.push({ id: clip.id, title: clip.title, playbackId: ids[0].id });
+    results.push({ id: clip.id, title: clip.title, playbackId: signedPlaybackId(asset, clip) });
   }
   return results;
 }
@@ -134,10 +178,15 @@ if (process.argv[1] && new URL(import.meta.url).pathname === resolve(process.arg
   process.umask(0o077);
   const [command, folder] = process.argv.slice(2);
   try {
-    if (!folder || !["prepare", "upload"].includes(command)) throw new Error("Usage: node scripts/mux-pilot.mjs prepare|upload /path/to/private-pilot");
+    if (!folder || !["prepare", "upload", "verify"].includes(command)) {
+      throw new Error("Usage: node scripts/mux-pilot.mjs prepare|upload|verify /path/to/private-pilot");
+    }
     const directory = resolve(folder);
     if (command === "prepare") await prepare(directory);
-    else {
+    else if (command === "verify") {
+      const count = await verifyReady(directory);
+      console.log(`Verified ${count} ready, signed-only Mux test assets with ready English captions.`);
+    } else {
       const results = await publish(directory);
       const manifest = join(directory, "ready-assets.json");
       try { await writePrivate(manifest, results); }

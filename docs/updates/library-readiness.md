@@ -40,7 +40,7 @@ ALMANAC_LIBRARY_SUPABASE_PROJECT=<staging-project-ref> \
 
 Set `ALMANAC_LIBRARY_SUPABASE_PUBLISHABLE_KEY` and `ALMANAC_LIBRARY_UPLOAD_TOKEN` in the same environment. The tool rechecks the quarantined file's size and SHA-256. It saves the resumable URL in a mode-0600 file next to the asset and obtains the accepted byte offset from Storage on retry. Preserve that file privately. If the provider confirms a session expired, reconcile the object state before removing the checkpoint and starting a new upload. No rights or review status changes on transfer.
 
-A 40 MiB synthetic file passed the local quarantine-to-HTTP test, including resuming after a lost response and matching the received SHA-256. Hosted staff signing, private bucket configuration, a real hosted test, remote content validation, scanning and approval remain open.
+A 40 MiB synthetic file passed the local quarantine-to-HTTP test, including resuming after a lost response and matching the received SHA-256. The connected Supabase organization exposes the Almanac project used by the deployed app and has no separate Almanac staging project or development branch. Hosted staff signing, private staging bucket configuration, a real hosted test, remote content validation, scanning and approval remain open.
 
 ## NR 601 attachment intake
 
@@ -69,6 +69,7 @@ Use a dedicated Mux Free environment. Create a Video read/write API token for th
 ```sh
 node scripts/mux-pilot.mjs prepare /absolute/path/to/new-private-pilot
 ALMANAC_MUX_PILOT_FREE=1 node scripts/mux-pilot.mjs upload /absolute/path/to/new-private-pilot
+ALMANAC_MUX_PILOT_FREE=1 node scripts/mux-pilot.mjs verify /absolute/path/to/new-private-pilot
 ```
 
 The first command generates three eight-second samples with synthetic narration. It requires FFmpeg with H.264, AAC, drawtext and flite support. The second command reads `MUX_TOKEN_ID` and `MUX_TOKEN_SECRET` and submits only the generated fixtures. On Cloud workspaces with an HTTPS proxy, run Node with `NODE_USE_ENV_PROXY=1`. The request sets the Direct Upload test flag and asks for signed-only playback and English captions. The uploader checks Mux's test flag before sending any bytes and checks it again on the encoded asset. Mux test assets expire after 24 hours. Upload checkpoints stay in the private directory. Retry the same directory after a transfer interruption. If an upload request was accepted without returning an ID, reconcile the pending request in the dashboard before creating another asset. [Mux direct uploads](https://www.mux.com/docs/api-reference/video/direct-uploads/create-direct-upload)
@@ -80,3 +81,9 @@ Local evidence covers the three exact test clips, mocked provider upload and ret
 The live run in the admin-only Almanac Pilot development environment verified three ready, signed-only Mux test assets. Each returned an HLS presentation and a media segment with a valid token, refused missing and expired tokens, and delivered an English WebVTT rendition with timed cues. The optimized Almanac build also issued tokens that Mux accepted for all three clips, using an isolated staff session fixture. End-to-end browser playback with a real staging owner session and larger source uploads remain release gates.
 
 The live run found that Mux routes direct uploads to regional hosts and requires the top-level test flag to confirm a test upload. The uploader accepts HTTPS requests to the provider's direct-upload hosts and keeps API authorization off the file transfer. Regression coverage rejects a lookalike host and rejects a missing provider test flag before transfer. The first diagnostic upload created one regular signed synthetic asset in the isolated development environment. Its checkpoint and playback ID were excluded from the verified pilot manifest.
+
+### Operator verification
+
+Almanac uses the direct Video API for pilot automation. Mux's MCP is available for operator exploration and exposes SDK operations according to the connected token's scopes. The pilot scripts constrain each operation to the known synthetic clips and their private checkpoints. For an MCP session that only needs inventory access, use a separate Video Read token scoped to the pilot environment. [Mux MCP](https://www.mux.com/docs/integrations/mcp-server)
+
+The `verify` command uses only GET requests and runs with a Video Read token. It checks the upload and asset test flags, signed-only playback policy, exact playback reference in the manifest, and ready English caption track for every clip. It prints an aggregate count without asset IDs or links. This check verifies Mux metadata. Use signed HLS and caption delivery checks for media evidence. The read-only command verified all three live pilot assets, and fixture tests rejected a public policy, pending captions, and a mismatched playback reference.
