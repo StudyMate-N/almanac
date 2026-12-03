@@ -4,8 +4,8 @@ The objective is a fully functional system that can receive the owner's existing
 ## Readiness gates
 | ID | Mandatory acceptance evidence | Current status |
 |---|---|---|
-| LIB-01 | Operator imports a versioned directory manifest, verifies actual bytes/hash, format envelope, source/rights metadata, stable IDs, rejects traversal/symlinks, duplicate/conflicting IDs and missing/corrupt assets. Report without rewriting originals. | Implementation in this increment; CI pending |
-| LIB-02 | Durable authenticated admin upload/private storage, resumable import, per-asset quarantine, idempotent retry, cross-batch version conflict, immutable receipt/audit, size/type limits, content scan; no direct publication. Test persistence after restart. | Partial. Private local version storage, restart retry and cross-batch conflict checks. Hosted staff auth, scan and audit integration remain open. |
+| LIB-01 | Operator imports a versioned directory manifest, verifies actual bytes/hash, format envelope, source/rights metadata, stable IDs, rejects traversal/symlinks, duplicate/conflicting IDs and missing/corrupt assets. Report without rewriting originals. | Operator contract implemented and exercised in CI. |
+| LIB-02 | Durable authenticated admin upload/private storage, resumable import, per-asset quarantine, idempotent retry, cross-batch version conflict, immutable receipt/audit, size/type limits, content scan; no direct publication. Test persistence after restart. | Partial. All eight formats transferred to isolated Supabase Storage and verified by digest. Video resumed after a Storage process restart. Hosted staff auth, scanning and the review audit remain open. |
 | LIB-03 | Authorized review of exact asset bytes, source rights, accessibility, academic level, objectives, curriculum and approved scope; updated bytes invalidate review; only verified roles can release. | Outstanding |
 | LIB-04 | All eight formats have working render/play/read/interaction, correct fallback, resume and related-objective navigation using real staged synthetic fixtures. No arbitrary HTML or remote URLs. | Outstanding |
 | LIB-05 | Entitled learner can open only their released assets; cross-tenant/expired/revoked/unreviewed access rejected server-side. Existing learners/progress/invoices unaffected. | Outstanding |
@@ -29,7 +29,7 @@ This operator path uses local filesystem permissions. Hosted private storage, st
 
 ## Resumable transfer to private staging
 
-The chat attachment transfer limit is separate from the operator import. Large originals can be supplied through an authorized private source, then staged with the local importer. The uploader sends audio and video from the validated quarantine version directly to Supabase Storage in 6 MiB chunks. The Next.js application receives no file body.
+The chat attachment transfer limit is separate from the operator import. Large originals can be supplied through an authorized private source, then staged with the local importer. The uploader sends validated files from all eight library formats directly to Supabase Storage in 6 MiB chunks. The Next.js application receives no file body.
 
 Use an isolated staging project and a private `almanac-library-quarantine` bucket. An authorized operator must mint a signed upload token without upsert for the exact object key `libraryId/id/version/sha256.ext` from the receipt. Paths are versioned and include the digest. Keep the token in the local environment.
 
@@ -40,7 +40,11 @@ ALMANAC_LIBRARY_SUPABASE_PROJECT=<staging-project-ref> \
 
 Set `ALMANAC_LIBRARY_SUPABASE_PUBLISHABLE_KEY` and `ALMANAC_LIBRARY_UPLOAD_TOKEN` in the same environment. The tool rechecks the quarantined file's size and SHA-256. It saves the resumable URL in a mode-0600 file next to the asset and obtains the accepted byte offset from Storage on retry. Preserve that file privately. If the provider confirms a session expired, reconcile the object state before removing the checkpoint and starting a new upload. No rights or review status changes on transfer.
 
-A 40 MiB synthetic file passed the local quarantine-to-HTTP test, including resuming after a lost response and matching the received SHA-256. The connected Supabase organization exposes the Almanac project used by the deployed app and has no separate Almanac staging project or development branch. Hosted staff signing, private staging bucket configuration, a real hosted test, remote content validation, scanning and approval remain open.
+With a short-lived signed read URL for the exact object in `ALMANAC_LIBRARY_VERIFY_URL`, run `node scripts/library-upload.mjs verify /private/quarantine/library-id/asset-id/version`. The verification streams the stored bytes, checks the expected length and SHA-256, and writes a private receipt beside the version. The receipt contains no signed URL. Successful transfer and verification leave the resource pending review.
+
+The isolated test used Supabase Storage v1.42.2 on loopback with Postgres 17. Storage accepted 6 MiB of a 42,503,036-byte playable synthetic video. After losing the response and restarting Storage, the uploader resumed from that offset without creating a second upload. Anonymous reads failed. An exact signed read matched the original SHA-256. The other seven format envelopes passed signed transfer and byte verification through the same private bucket. Playback, academic review, and format interaction require their own evidence.
+
+The connected Supabase organization exposes the Almanac project used by the deployed app and has no separate Almanac staging project or development branch. Hosted staff signing, private staging bucket configuration, a hosted run, scanning and approval remain open. Supabase Free has a 50 MB maximum upload size, so large source files need a private archive with an appropriate object limit. [Supabase Storage file limits](https://supabase.com/docs/guides/storage/uploads/file-limits)
 
 ## NR 601 attachment intake
 

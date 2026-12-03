@@ -13,6 +13,10 @@ on:
       - "scripts/check-library-intake.mjs"
       - "scripts/library-upload.mjs"
       - "scripts/check-library-upload.mjs"
+      - "scripts/check-learner-answer-retries.sql"
+      - "supabase/migrations/*_deduplicate_learner_answer_attempts.sql"
+      - "src/lib/answer-sync.ts"
+      - "src/lib/store.tsx"
       - "scripts/*mux-pilot*.mjs"
       - "src/app/api/internal/mux-pilot/**"
       - "src/app/coach/mux-pilot/**"
@@ -41,6 +45,26 @@ jobs:
       - run: node --experimental-strip-types scripts/check-platform-preview-input.mjs
       - run: node learning-experience/prototypes/media-manifest-gate.mjs
       - run: node --experimental-strip-types scripts/check-creem-payment-contract.mjs
+  learner-write-contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: almanac_answer_fixture
+          POSTGRES_PASSWORD: local-almanac-answer-fixture
+        ports:
+          - 5432/tcp
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: ${{ job.services.postgres.ports[5432] }}
+      PGDATABASE: almanac_answer_fixture
+      PGUSER: postgres
+      PGPASSWORD: local-almanac-answer-fixture
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -X -f scripts/check-learner-answer-retries.sql
   built-app-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15

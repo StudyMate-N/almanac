@@ -4,6 +4,7 @@ import { constants } from "node:fs";
 import { link, lstat, open, realpath, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { extensions } from "./library-intake.mjs";
 
 const BUCKET = "almanac-library-quarantine";
 const PATH = "/storage/v1/upload/resumable";
@@ -15,6 +16,10 @@ const HASH = /^[a-f0-9]{64}$/;
 const MEDIA_TYPES = {
   ".mp4": "video/mp4", ".webm": "video/webm",
   ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4",
+  ".md": "text/markdown", ".txt": "text/plain", ".pdf": "application/pdf",
+  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+  ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ".json": "application/json",
 };
 
 async function privateFile(path, maximum) {
@@ -66,8 +71,7 @@ function offsetOf(response, length) {
   return offset;
 }
 
-export async function uploadMedia(directory, { project, publishableKey, signature, request = fetch }) {
-  if (!/^[a-z0-9]{20}$/.test(project ?? "") || !publishableKey || !signature) throw new Error("missing_signed_upload_config");
+async function quarantineVersion(directory) {
   const dir = resolve(directory);
   const stat = await lstat(dir);
   if (!stat.isDirectory() || stat.mode & 0o077 || await realpath(dir) !== dir) {
@@ -81,10 +85,60 @@ export async function uploadMedia(directory, { project, publishableKey, signatur
       typeof version !== "string" || version.length > 40 || !VERSION.test(version) ||
       basename(dir) !== version || basename(dirname(dir)) !== `asset-${id}` ||
       basename(dirname(dirname(dir))) !== `library-${libraryId}` ||
-      !contentType || !["audio", "video"].includes(format) || !contentType.startsWith(format + "/") ||
+      !contentType || typeof format !== "string" || !Object.hasOwn(extensions, format) || !extensions[format].includes(extension) ||
+      !Number.isSafeInteger(bytes) || bytes < 1 || bytes > MAX_BYTES ||
       typeof sha256 !== "string" || !HASH.test(sha256)) {
     throw new Error("invalid_quarantine_receipt");
   }
+  const objectName = `${libraryId}/${id}/${version}/${sha256}${extension}`;
+  return { dir, bytes, sha256, contentType, objectName };
+}
+
+export async function verifyRemoteMedia(directory, { project, signedReadUrl, request = fetch }) {
+  if (!/^[a-z0-9]{20}$/.test(project ?? "") || typeof signedReadUrl !== "string") {
+    throw new Error("missing_signed_read_config");
+  }
+  const { dir, bytes, sha256, objectName } = await quarantineVersion(directory);
+  const url = new URL(signedReadUrl);
+  if (![ `https://${project}.supabase.co`, `https://${project}.storage.supabase.co` ].includes(url.origin) ||
+      url.username || url.password || url.hash ||
+      url.pathname !== `/storage/v1/object/sign/${BUCKET}/${objectName}` ||
+      url.searchParams.getAll("token").length !== 1 || !url.searchParams.get("token")) {
+    throw new Error("invalid_signed_read_location");
+  }
+  const response = await request(url.href, {
+    method: "GET", redirect: "error", signal: AbortSignal.timeout(600_000),
+    headers: { "Accept-Encoding": "identity" },
+  });
+  if (response.status !== 200 || !response.body) {
+    await response.body?.cancel();
+    throw new Error(`read_http_${response.status}`);
+  }
+  const hash = createHash("sha256");
+  let received = 0;
+  for await (const chunk of response.body) {
+    received += chunk.byteLength;
+    if (received > bytes) throw new Error("remote_bytes_mismatch");
+    hash.update(chunk);
+  }
+  if (received !== bytes || hash.digest("hex") !== sha256) throw new Error("remote_bytes_mismatch");
+
+  const result = { bytes, sha256, status: "pending_review", publishAllowed: false, remoteChecksumVerified: true };
+  const proof = join(dir, `verified-remote-${project}.json`);
+  try { await saveCheckpoint(proof, { ...result, objectName, verifiedAt: new Date().toISOString() }); }
+  catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    const stored = await privateJson(proof);
+    if (stored.objectName !== objectName || Object.entries(result).some(([key, value]) => stored[key] !== value)) {
+      throw new Error("remote_receipt_mismatch");
+    }
+  }
+  return result;
+}
+
+export async function uploadMedia(directory, { project, publishableKey, signature, request = fetch }) {
+  if (!/^[a-z0-9]{20}$/.test(project ?? "") || !publishableKey || !signature) throw new Error("missing_signed_upload_config");
+  const { dir, bytes, sha256, contentType, objectName } = await quarantineVersion(directory);
   const { handle, stat: before } = await privateFile(join(dir, "asset"), MAX_BYTES);
   try {
     if (bytes !== before.size) throw new Error("quarantine_bytes_changed");
@@ -93,7 +147,6 @@ export async function uploadMedia(directory, { project, publishableKey, signatur
     if (hash.digest("hex") !== sha256) throw new Error("quarantine_bytes_changed");
 
     const origin = `https://${project}.storage.supabase.co`;
-    const objectName = `${libraryId}/${id}/${version}/${sha256}${extension}`;
     const checkpoint = join(dir, `transfer-${project}.json`);
     const tus = async (url, method, headers = {}, body) => {
       const response = await request(url, {
@@ -155,16 +208,21 @@ export async function uploadMedia(directory, { project, publishableKey, signatur
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  if (process.argv.length !== 3) {
-    console.error("Usage: node scripts/library-upload.mjs /path/to/quarantined/asset/version");
+  const verify = process.argv.length === 4 && process.argv[2] === "verify";
+  if (!verify && process.argv.length !== 3) {
+    console.error("Usage: node scripts/library-upload.mjs [verify] /path/to/quarantined/asset/version");
     process.exitCode = 2;
   } else {
     try {
-      console.log(JSON.stringify(await uploadMedia(process.argv[2], {
-        project: process.env.ALMANAC_LIBRARY_SUPABASE_PROJECT,
-        publishableKey: process.env.ALMANAC_LIBRARY_SUPABASE_PUBLISHABLE_KEY,
-        signature: process.env.ALMANAC_LIBRARY_UPLOAD_TOKEN,
-      })));
+      const project = process.env.ALMANAC_LIBRARY_SUPABASE_PROJECT;
+      const result = verify
+        ? await verifyRemoteMedia(process.argv[3], { project, signedReadUrl: process.env.ALMANAC_LIBRARY_VERIFY_URL })
+        : await uploadMedia(process.argv[2], {
+          project,
+          publishableKey: process.env.ALMANAC_LIBRARY_SUPABASE_PUBLISHABLE_KEY,
+          signature: process.env.ALMANAC_LIBRARY_UPLOAD_TOKEN,
+        });
+      console.log(JSON.stringify(result));
     } catch (error) {
       const code = /^[a-z_]+(?:_\d+)?$/.test(error.message ?? "") ? error.message : "transfer_failed";
       console.error(`Library transfer paused (${code}).`);

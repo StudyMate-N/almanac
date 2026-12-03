@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { unconfirmedAnswers } from "@/lib/answer-sync";
 import { ApiError, rpc } from "@/lib/api";
 import type { StoredDeck } from "@/lib/deck";
 import { contentHash } from "@/lib/hash";
@@ -35,7 +36,14 @@ const CACHE_KEY = "almanac.cache.v2";
 const APPROVALS_KEY = "almanac.approvals";
 export const COACH_KEY = "almanac.coach";
 
-type Cache = { profileId: string; state: StudentState; dirty: (keyof StudentState)[]; pending: Answer[]; answers: Answer[] };
+type Cache = {
+  profileId: string;
+  state: StudentState;
+  dirty: (keyof StudentState)[];
+  pending: Answer[];
+  answers: Answer[];
+  answerWriteUncertain?: boolean;
+};
 
 type Ctx = {
   status: "loading" | "signed-out" | "ready";
@@ -116,7 +124,22 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
     answerWrites.current.add(c);
     try {
       while (cache.current === c && c.pending.length > 0) {
+        if (c.answerWriteUncertain) {
+          const confirmed = await rpc<Answer[]>("answers_list", { p_token: tok });
+          if (cache.current !== c) return;
+          c.pending = unconfirmedAnswers(c.pending, confirmed);
+          c.answers = confirmed;
+          c.answerWriteUncertain = false;
+          setAnswers([...confirmed, ...c.pending]);
+          persist();
+          if (!c.pending.length) {
+            if (!c.dirty.length) setOffline(false);
+            break;
+          }
+        }
         const batch = c.pending.slice(0, 200);
+        c.answerWriteUncertain = true;
+        persist();
         await rpc("answers_add", {
           p_token: tok,
           p_rows: batch.map((a) => ({
@@ -129,11 +152,13 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
             mode: a.mode,
             session_id: a.sessionId,
             answered_at: a.at,
+            client_attempt_id: a.clientAttemptId,
           })),
         });
         if (cache.current !== c) return;
         c.pending = c.pending.slice(batch.length);
         c.answers = [...c.answers, ...batch];
+        c.answerWriteUncertain = false;
         persist();
         if (!c.dirty.length && !c.pending.length) setOffline(false);
       }
@@ -189,13 +214,14 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         (merged as Record<string, unknown>)[k] = v ?? EMPTY[k];
       }
       const pending = sameStudent ? local!.pending : [];
-      const nextCache: Cache = { profileId: me.id, state: merged, dirty: sameStudent ? local!.dirty : [], pending, answers: list };
+      const unsent = sameStudent && local!.answerWriteUncertain ? unconfirmedAnswers(pending, list) : pending;
+      const nextCache: Cache = { profileId: me.id, state: merged, dirty: sameStudent ? local!.dirty : [], pending: unsent, answers: list };
       cache.current = nextCache;
       persist();
       setProfile(me);
       setAuthorizedCourses(Array.isArray(entitlements) ? entitlements : []);
       setState(merged);
-      setAnswers([...list, ...pending]);
+      setAnswers([...list, ...unsent]);
       setStatus("ready");
       setOffline(false);
       for (const k of nextCache.dirty) void pushKey(tok, nextCache, k);
@@ -322,10 +348,14 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
 
   const addAnswers = useCallback((rows: Answer[]) => {
     if (!rows.length) return;
-    setAnswers((a) => [...a, ...rows]);
+    const attempts = rows.map((row) => ({
+      ...row,
+      clientAttemptId: row.clientAttemptId ?? globalThis.crypto?.randomUUID?.(),
+    }));
+    setAnswers((a) => [...a, ...attempts]);
     const c = cache.current;
     if (!c || !token) return;
-    c.pending = [...c.pending, ...rows];
+    c.pending = [...c.pending, ...attempts];
     persist();
     void flushAnswers(token, c);
   }, [flushAnswers, persist, token]);

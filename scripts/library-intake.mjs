@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { TextDecoder } from "node:util";
 export const formats=["guide","audio","video","slides","concept-map","visual-summary","recall","practice"];
 const subjects=["pathophysiology","pharmacology","geriatric-primary-care"];
-const extensions={guide:[".md",".txt",".pdf"],audio:[".mp3",".wav",".m4a"],video:[".mp4",".webm"],slides:[".pdf",".pptx"],"concept-map":[".png",".jpg",".jpeg",".pdf"],"visual-summary":[".png",".jpg",".jpeg",".pdf"],recall:[".json"],practice:[".json"]};
+export const extensions={guide:[".md",".txt",".pdf"],audio:[".mp3",".wav",".m4a"],video:[".mp4",".webm"],slides:[".pdf",".pptx"],"concept-map":[".png",".jpg",".jpeg",".pdf"],"visual-summary":[".png",".jpg",".jpeg",".pdf"],recall:[".json"],practice:[".json"]};
 const id=x=>typeof x==="string"&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(x);
 const digest=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 const version=x=>typeof x==="string"&&/^[0-9]+\.[0-9]+\.[0-9]+$/.test(x)&&x.length<=40;

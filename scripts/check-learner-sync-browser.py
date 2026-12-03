@@ -69,3 +69,43 @@ with sync_playwright() as pw:
     expect(page.get_by_text("Sync unavailable.")).not_to_be_visible()
     assert len(answer_writes) == 1
     print("Returning learner, one in-flight answer upload, acknowledged cache, offline reload, and reconnect passed.")
+
+    received = {**attempt, "questionId": "accepted-before-disconnect", "at": "2026-12-02T09:01:00Z"}
+    pending = {
+        **attempt, "questionId": "still-pending", "at": "2026-12-02T09:02:00Z",
+        "clientAttemptId": "00000000-0000-4000-8000-000000000002",
+    }
+    page.evaluate("""(row) => {
+        const cache = JSON.parse(localStorage.getItem("almanac.cache.v2"));
+        cache.pending = [row];
+        localStorage.setItem("almanac.cache.v2", JSON.stringify(cache));
+    }""", received)
+    with page.expect_request(lambda request: request.url.endswith("/answers_add")):
+        page.reload()
+    assert page.evaluate("JSON.parse(localStorage.getItem('almanac.cache.v2')).answerWriteUncertain") is True
+    acknowledged = {**received, "at": "2026-12-02T09:01:00+00:00"}
+    rpc["answers_list"] = [attempt, acknowledged]
+    answer_writes[1].abort()
+    expect(page.get_by_text("Sync unavailable.")).to_be_visible()
+    page.evaluate("window.dispatchEvent(new Event('online'))")
+    expect(page.get_by_text("Sync unavailable.")).not_to_be_visible()
+    assert len(answer_writes) == 2
+    assert page.evaluate("JSON.parse(localStorage.getItem('almanac.cache.v2')).pending") == []
+
+    page.evaluate("""(rows) => {
+        const cache = JSON.parse(localStorage.getItem("almanac.cache.v2"));
+        cache.pending = rows;
+        cache.answerWriteUncertain = true;
+        localStorage.setItem("almanac.cache.v2", JSON.stringify(cache));
+    }""", [received, pending])
+    with page.expect_request(lambda request: request.url.endswith("/answers_add")):
+        page.reload()
+    assert len(answer_writes) == 3
+    writes = answer_writes[2].request.post_data_json["p_rows"]
+    assert [row["question_id"] for row in writes] == [pending["questionId"]], writes
+    assert writes[0]["client_attempt_id"] == pending["clientAttemptId"]
+    answer_writes[2].fulfill(json=1, headers=headers)
+    page.wait_for_function("JSON.parse(localStorage.getItem('almanac.cache.v2')).pending.length === 0")
+    restored = page.evaluate("JSON.parse(localStorage.getItem('almanac.cache.v2'))")
+    assert restored["answers"] == [attempt, acknowledged, pending], restored
+    print("Lost acknowledgement reconciled on reconnect and after reload. Only outstanding answers were sent again.")

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
 import { quarantine } from "./library-intake.mjs";
-import { uploadMedia } from "./library-upload.mjs";
+import { uploadMedia, verifyRemoteMedia } from "./library-upload.mjs";
 
 const directory = await mkdtemp(join(tmpdir(), "alm-upload-source-"));
 const storage = await mkdtemp(join(tmpdir(), "alm-upload-quarantine-"));
@@ -99,13 +99,59 @@ try {
   assert.ok(lengths.slice(0, -1).every(size => size === 6 * 1024 * 1024));
   assert.equal(offset, bytes.length);
 
+  const signedReadUrl = `${origin}/storage/v1/object/sign/almanac-library-quarantine/${expectedName}?token=fixture-read-token`;
+  const unsignedRead = { project, signedReadUrl: signedReadUrl.replace("token=fixture-read-token", "download=true") };
+  await assert.rejects(verifyRemoteMedia(version, unsignedRead), /invalid_signed_read_location/);
+  await assert.rejects(verifyRemoteMedia(version, {
+    project, signedReadUrl: signedReadUrl.replace(expectedName, "another/asset.mp4"),
+  }), /invalid_signed_read_location/);
+  await assert.rejects(verifyRemoteMedia(version, {
+    project, signedReadUrl, request: () => new Response(bytes.subarray(0, bytes.length - 1)),
+  }), /remote_bytes_mismatch/);
+  assert.deepEqual(await verifyRemoteMedia(version, {
+    project, signedReadUrl,
+    request: (url, options) => {
+      assert.equal(url, signedReadUrl);
+      assert.equal(options.method, "GET");
+      assert.equal(options.redirect, "error");
+      assert.equal(options.headers.Authorization, undefined);
+      return new Response(bytes);
+    },
+  }), { bytes: bytes.length, sha256, status: "pending_review", publishAllowed: false, remoteChecksumVerified: true });
+  const proof = join(version, `verified-remote-${project}.json`);
+  const proofContents = await readFile(proof, "utf8");
+  assert.equal((await stat(proof)).mode & 0o777, 0o600);
+  assert.equal(proofContents.includes("fixture-read-token"), false);
+  await verifyRemoteMedia(version, { project, signedReadUrl, request: () => new Response(bytes) });
+  assert.equal(await readFile(proof, "utf8"), proofContents);
+
   await writeFile(checkpoint, JSON.stringify({
     objectName: expectedName, bytes: bytes.length, url: "https://example.com/storage/v1/upload/resumable/sign/fixture",
   }));
   await assert.rejects(uploadMedia(version, config), /invalid_upload_location/);
   await writeFile(join(version, "asset"), Buffer.alloc(bytes.length));
   await assert.rejects(uploadMedia(version, config), /quarantine_bytes_changed/);
-  console.log("40 MiB transfer passed: resumed after a lost response, verified exact bytes, rejected foreign URL and altered input.");
+
+  const guide = "# Synthetic study guide";
+  const guideDigest = createHash("sha256").update(guide).digest("hex");
+  await writeFile(join(directory, "guide.md"), guide);
+  await writeFile(join(directory, "manifest.json"), JSON.stringify({
+    schemaVersion: 1, libraryId: "fixture", resources: [{
+      id: "guide", version: "1.0.0", objectiveId: "fixture", subject: "pharmacology",
+      level: "graduate", format: "guide", path: "guide.md", sha256: guideDigest,
+      sourceRef: "Synthetic fixture", rightsStatus: "unverified",
+    }],
+  }));
+  assert.equal((await quarantine(directory, storage)).preflightPassed, true);
+  const guideVersion = join(storage, "library-fixture", "asset-guide", "1.0.0");
+  await assert.rejects(uploadMedia(guideVersion, {
+    ...config, request: (_url, { headers, method }) => {
+      assert.equal(method, "POST");
+      assert.ok(headers["Upload-Metadata"].includes("contentType " + Buffer.from("text/markdown").toString("base64")));
+      throw new Error("Guide accepted by transfer preflight");
+    },
+  }), /Guide accepted by transfer preflight/);
+  console.log("40 MiB transfer and signed read passed: resume, SHA-256, private verification receipt, and fail-closed URL and byte checks.");
 } finally {
   server.close();
   await Promise.all([rm(directory, { recursive: true, force: true }), rm(storage, { recursive: true, force: true })]);

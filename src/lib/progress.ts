@@ -12,6 +12,8 @@ export type Answer = {
   mode: AnswerMode;
   sessionId: string;
   at: string;
+  /** Stable across retries for attempts created by the current workspace. */
+  clientAttemptId?: string;
 };
 
 /** The most recent answer to each question. */
