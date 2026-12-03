@@ -13,6 +13,10 @@ on:
       - "scripts/check-library-intake.mjs"
       - "scripts/library-upload.mjs"
       - "scripts/check-library-upload.mjs"
+      - "scripts/*mux-pilot*.mjs"
+      - "src/app/api/internal/mux-pilot/**"
+      - "src/app/coach/mux-pilot/**"
+      - "src/components/mux-pilot-player.tsx"
       - "tsconfig.json"
       - "scripts/check-institution-targets.mjs"
       - "scripts/check-creem-payment-contract.mjs"
@@ -32,6 +36,7 @@ jobs:
       - run: node scripts/check-institution-targets.mjs
       - run: node scripts/check-library-intake.mjs
       - run: node scripts/check-library-upload.mjs
+      - run: node scripts/check-mux-pilot-upload.mjs
       - run: node --experimental-strip-types scripts/check-platform-preview.mjs
       - run: node --experimental-strip-types scripts/check-platform-preview-input.mjs
       - run: node learning-experience/prototypes/media-manifest-gate.mjs
@@ -39,6 +44,9 @@ jobs:
   built-app-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3149
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local-mux-pilot-fixture
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,3 +57,4 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: node scripts/check-platform-preview-http.mjs
+      - run: node scripts/check-mux-pilot-http.mjs
