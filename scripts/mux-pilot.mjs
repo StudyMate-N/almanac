@@ -11,6 +11,7 @@ const clips = [
   { id: "test-detail", title: "Slide legibility", video: "color=c=ivory:size=1280x720:rate=25,drawtext=text='Almanac playback test':fontsize=30:fontcolor=0x253047:x=72:y=90", voice: "This is the slide legibility test." },
 ];
 const apiOrigin = "https://api.mux.com";
+const muxUploadHost = /^direct-uploads-[a-z0-9-]+\.mux\.com$/;
 const validId = /^[a-zA-Z0-9_-]{1,128}$/;
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const writePrivate = (path, value) => writeFile(path, JSON.stringify(value), { mode: 0o600, flag: "wx" });
@@ -75,8 +76,8 @@ export async function publish(directory, env = process.env, fetcher = fetch) {
       await writePrivate(statePath, { pendingRequest: true });
       const upload = await api("/video/v1/uploads", {
         timeout: 1800,
+        test: true,
         new_asset_settings: {
-          test: true,
           video_quality: "basic",
           playback_policies: ["signed"],
           passthrough: `almanac-pilot:${clip.id}`,
@@ -91,9 +92,11 @@ export async function publish(directory, env = process.env, fetcher = fetch) {
     if (!validId.test(state.uploadId ?? "")) throw new Error("A prior request needs reconciliation in the Mux dashboard.");
     const uploadPath = `/video/v1/uploads/${state.uploadId}`;
     let upload = await api(uploadPath);
+    if (upload?.test !== true) throw new Error("Mux did not confirm a test-only upload.");
     if (upload?.status === "waiting") {
       const url = new URL(upload.url);
-      if (url.protocol !== "https:" || url.hostname !== "storage.googleapis.com" || url.username || url.password || url.port) {
+      const allowedHost = url.hostname === "storage.googleapis.com" || muxUploadHost.test(url.hostname);
+      if (url.protocol !== "https:" || !allowedHost || url.username || url.password || url.port) {
         throw new Error("Unexpected Mux upload destination.");
       }
       const response = await fetcher(url, {

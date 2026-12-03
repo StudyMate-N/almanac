@@ -15,11 +15,18 @@ let createCount = 0;
 let transfers = 0;
 let failed = false;
 let unexpectedPolicy = false;
+let unexpectedHost = false;
+let missingTestFlag = false;
+const uploadOrigins = new Map([
+  ["test-motion", "https://direct-uploads-oci-us-phoenix-1-vop1.mux.com"],
+  ["test-colour", "https://storage.googleapis.com"],
+  ["test-detail", "https://direct-uploads-oci-us-ashburn-1-vop1.mux.com"],
+]);
 
 async function mock(url, options) {
   const destination = url.pathname.split("/").at(-1);
   if (options.method === "PUT") {
-    assert.equal(url.origin, "https://storage.googleapis.com");
+    assert.equal(url.origin, uploadOrigins.get(destination));
     assert.equal(options.headers.Authorization, undefined);
     assert.deepEqual(options.body, bytes);
     transfers++;
@@ -33,18 +40,20 @@ async function mock(url, options) {
   assert.equal(url.origin, "https://api.mux.com");
   if (options.method === "POST") {
     assert.equal(url.pathname, "/video/v1/uploads");
-    const settings = JSON.parse(options.body).new_asset_settings;
+    const request = JSON.parse(options.body);
+    const settings = request.new_asset_settings;
     const clip = ids[createCount++];
     assert.equal(settings.passthrough, `almanac-pilot:${clip}`);
-    assert.equal(settings.test, true);
+    assert.equal(request.test, true);
     assert.equal(settings.video_quality, "basic");
     assert.deepEqual(settings.playback_policies, ["signed"]);
     return Response.json({ data: { id: clip } });
   }
   if (url.pathname.startsWith("/video/v1/uploads/")) {
+    const origin = unexpectedHost ? "https://direct-uploads-oci-us-phoenix-1-vop1.mux.com.example.org" : uploadOrigins.get(destination);
     return Response.json({ data: uploaded.has(destination)
-      ? { status: "asset_created", asset_id: destination }
-      : { status: "waiting", url: `https://storage.googleapis.com/internal-uploads/${destination}` } });
+      ? { status: "asset_created", test: !missingTestFlag, asset_id: destination }
+      : { status: "waiting", test: !missingTestFlag, url: `${origin}/internal-uploads/${destination}` } });
   }
   assert.match(url.pathname, /^\/video\/v1\/assets\//);
   return Response.json({ data: {
@@ -58,6 +67,14 @@ try {
   await writeFile(join(directory, "fixtures.json"), JSON.stringify(ids.map(id => ({ id, sha256: hash }))), { mode: 0o600 });
   await assert.rejects(publish(directory, {}, mock), /dedicated Mux Free/);
   assert.equal(createCount, 0);
+  missingTestFlag = true;
+  await assert.rejects(publish(directory, env, mock), /did not confirm a test-only upload/);
+  assert.equal(transfers, 0);
+  missingTestFlag = false;
+  unexpectedHost = true;
+  await assert.rejects(publish(directory, env, mock), /Unexpected Mux upload destination/);
+  assert.equal(transfers, 0);
+  unexpectedHost = false;
   await assert.rejects(publish(directory, env, mock), /lost transfer response/);
   const results = await publish(directory, env, mock);
   assert.deepEqual(results.map(row => row.playbackId), ids.map(id => `signed-${id}`));
