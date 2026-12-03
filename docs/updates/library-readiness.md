@@ -41,3 +41,11 @@ ALMANAC_LIBRARY_SUPABASE_PROJECT=<staging-project-ref> \
 Set `ALMANAC_LIBRARY_SUPABASE_PUBLISHABLE_KEY` and `ALMANAC_LIBRARY_UPLOAD_TOKEN` in the same environment. The tool rechecks the quarantined file's size and SHA-256. It saves the resumable URL in a mode-0600 file next to the asset and obtains the accepted byte offset from Storage on retry. Preserve that file privately. If the provider confirms a session expired, reconcile the object state before removing the checkpoint and starting a new upload. No rights or review status changes on transfer.
 
 A 40 MiB synthetic file passed the local quarantine-to-HTTP test, including resuming after a lost response and matching the received SHA-256. Hosted staff signing, private bucket configuration, a real hosted test, remote content validation, scanning and approval remain open.
+
+## NR 601 attachment intake
+
+Private intake accepts explicit `null` values for academic level and objective when those fields are pending review. The fields remain required, and omitted or malformed values fail validation. The receipt preserves the pending values and remains ineligible for publication. Record reviewed metadata against a new version so the original receipt stays immutable.
+
+Local quarantine contains the two decks and three Final recordings accessible from the supplied attachments. The decks retain all 60 Midterm and 50 Final question–answer pairs, in order, with the original CSV hashes recorded as provenance. The three recordings retain their original bytes. All three passed full audio/video decode and Chromium playback and midpoint seeking against a private loopback fixture. This establishes local playback for those bytes. Rights, clinical review, caption accessibility and hosted entitlement and playback remain open.
+
+The Midterm video and audio and the other three Final recordings are attached to the conversation. Each exceeded the 32 MiB chat-to-workspace transfer limit on retry. The two inline visual guides remain available as design references. Keep the course disabled on hosted review until the complete set has passed the applicable release checks.

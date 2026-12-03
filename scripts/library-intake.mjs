@@ -35,7 +35,9 @@ async function readManifest(root){
  try{if(st.size<2||st.size>MAX_MANIFEST)fail("manifest_size");const bytes=await h.readFile();if(bytes.length>MAX_MANIFEST)fail("manifest_size");return JSON.parse(utf8.decode(bytes))}finally{await h.close()}
 }
 function shape(r){
- if(!obj(r)||!id(r.id)||!version(r.version)||!id(r.objectiveId)||!subjects.includes(r.subject)||!["undergraduate","graduate"].includes(r.level)||!formats.includes(r.format)||!safePath(r.path)||!digest(r.sha256)||!str(r.sourceRef,500)||!["owned_original","permission_confirmed","open_licensed","unverified","link_only"].includes(r.rightsStatus))return false;
+ if(!obj(r)||!id(r.id)||!version(r.version)||!subjects.includes(r.subject)||!formats.includes(r.format)||!safePath(r.path)||!digest(r.sha256)||!str(r.sourceRef,500)||!["owned_original","permission_confirmed","open_licensed","unverified","link_only"].includes(r.rightsStatus))return false;
+ // An explicit null records a classification pending review. Missing or malformed fields still fail.
+ if((r.objectiveId!==null&&!id(r.objectiveId))||![null,"undergraduate","graduate"].includes(r.level))return false;
  return !("approved" in r)&&!("status" in r)&&!("released" in r);
 }
 function envelope(ext,head,text,format){

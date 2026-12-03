@@ -30,6 +30,18 @@ try{
  const unknown=await run([{...resources[0],rightsStatus:"unverified"}]);assert.equal(unknown.resources[0].status,"pending_review");assert.equal(unknown.publishAllowed,false);
  const geriatrics=await run([{...resources[6],subject:"geriatric-primary-care",rightsStatus:"unverified"}]);
  assert.equal(geriatrics.preflightPassed,true);assert.equal(geriatrics.publishAllowed,false);assert.equal(geriatrics.resources[0].status,"pending_review");
+ const unclassified={...resources[6],subject:"geriatric-primary-care",level:null,objectiveId:null,rightsStatus:"unverified"};
+ await run([unclassified]);
+ const received=await quarantine(root,store);
+ assert.equal(received.preflightPassed,true);
+ assert.equal(received.publishAllowed,false);
+ const pendingReceipt=JSON.parse(await readFile(join(store,"library-synthetic","asset-recall","1.0.0","receipt.json"),"utf8"));
+ assert.equal(pendingReceipt.level,null);
+ assert.equal(pendingReceipt.objectiveId,null);
+ assert.equal(pendingReceipt.status,"pending_review");
+ assert.equal(pendingReceipt.publishAllowed,false);
+ await bad({level:undefined},"invalid_resource_metadata");
+ await bad({objectiveId:undefined},"invalid_resource_metadata");
  await bad({subject:"unregistered-subject"},"invalid_resource_metadata");
  await run([resources[0],{...resources[1],sha256:"0".repeat(64)}]);
  const mixed=await quarantine(root,store);
