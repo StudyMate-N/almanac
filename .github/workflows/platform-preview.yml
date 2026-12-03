@@ -58,13 +58,14 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       PGHOST: 127.0.0.1
-      PGPORT: ${{ job.services.postgres.ports[5432] }}
       PGDATABASE: almanac_answer_fixture
       PGUSER: postgres
       PGPASSWORD: local-almanac-answer-fixture
     steps:
       - uses: actions/checkout@v4
       - run: psql -X -f scripts/check-learner-answer-retries.sql
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
   built-app-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15
