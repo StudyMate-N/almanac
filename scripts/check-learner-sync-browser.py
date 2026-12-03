@@ -25,11 +25,14 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=environ.get("ALMANAC_CHROMIUM", "/usr/bin/chromium"), args=["--no-sandbox"])
     page = browser.new_page()
     answer_writes = []
+    acknowledge_answer_writes = False
 
     def handle(route):
         name = route.request.url.rsplit("/", 1)[-1]
         if name == "answers_add":
             answer_writes.append(route)
+            if acknowledge_answer_writes:
+                route.fulfill(json=1, headers=headers)
             return
         route.fulfill(json=rpc.get(name), headers=headers)
 
@@ -98,14 +101,14 @@ with sync_playwright() as pw:
         cache.answerWriteUncertain = true;
         localStorage.setItem("almanac.cache.v2", JSON.stringify(cache));
     }""", [received, pending])
-    with page.expect_request(lambda request: request.url.endswith("/answers_add")):
+    acknowledge_answer_writes = True
+    with page.expect_request(lambda request: request.method == "POST" and request.url.endswith("/answers_add")) as sent:
         page.reload()
-    assert len(answer_writes) == 3
-    writes = answer_writes[2].request.post_data_json["p_rows"]
+    writes = sent.value.post_data_json["p_rows"]
     assert [row["question_id"] for row in writes] == [pending["questionId"]], writes
     assert writes[0]["client_attempt_id"] == pending["clientAttemptId"]
-    answer_writes[2].fulfill(json=1, headers=headers)
     page.wait_for_function("JSON.parse(localStorage.getItem('almanac.cache.v2')).pending.length === 0")
+    assert len(answer_writes) == 3
     restored = page.evaluate("JSON.parse(localStorage.getItem('almanac.cache.v2'))")
     assert restored["answers"] == [attempt, acknowledged, pending], restored
     print("Lost acknowledgement reconciled on reconnect and after reload. Only outstanding answers were sent again.")
