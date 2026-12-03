@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { unconfirmedAnswers } from "@/lib/answer-sync";
 import { ApiError, rpc } from "@/lib/api";
 import type { StoredDeck } from "@/lib/deck";
 import { contentHash } from "@/lib/hash";
@@ -35,7 +36,14 @@ const CACHE_KEY = "almanac.cache.v2";
 const APPROVALS_KEY = "almanac.approvals";
 export const COACH_KEY = "almanac.coach";
 
-type Cache = { profileId: string; state: StudentState; dirty: (keyof StudentState)[]; pending: Answer[]; answers: Answer[] };
+type Cache = {
+  profileId: string;
+  state: StudentState;
+  dirty: (keyof StudentState)[];
+  pending: Answer[];
+  answers: Answer[];
+  answerWriteUncertain?: boolean;
+};
 
 type Ctx = {
   status: "loading" | "signed-out" | "ready";
@@ -102,54 +110,93 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
   const [preview, setPreview] = useState(false);
   const [offline, setOffline] = useState(false);
   const cache = useRef<Cache | null>(null);
+  const loadGeneration = useRef(0);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const answerWrites = useRef(new WeakSet<Cache>());
+  const fieldWrites = useRef(new WeakMap<Cache, Set<keyof StudentState>>());
 
   const persist = useCallback(() => {
     if (cache.current) write(CACHE_KEY, cache.current);
   }, []);
 
-  const flushAnswers = useCallback(async (tok: string) => {
-    const c = cache.current;
-    if (!c || c.pending.length === 0) return;
-    const batch = c.pending.slice(0, 200);
+  const flushAnswers = useCallback(async (tok: string, c: Cache) => {
+    if (cache.current !== c || answerWrites.current.has(c)) return;
+    answerWrites.current.add(c);
     try {
-      await rpc("answers_add", {
-        p_token: tok,
-        p_rows: batch.map((a) => ({
-          question_id: a.questionId,
-          module_id: a.moduleId,
-          lesson_id: a.lessonId,
-          selected: a.selected,
-          correct: a.correct,
-          seconds: Math.round(a.seconds),
-          mode: a.mode,
-          session_id: a.sessionId,
-          answered_at: a.at,
-        })),
-      });
-      c.pending = c.pending.slice(batch.length);
-      persist();
-      setOffline(false);
-      if (c.pending.length) void flushAnswers(tok);
-    } catch (e) {
-      if (e instanceof ApiError && e.message === "offline") setOffline(true);
+      while (cache.current === c && c.pending.length > 0) {
+        if (c.answerWriteUncertain) {
+          const confirmed = await rpc<Answer[]>("answers_list", { p_token: tok });
+          if (cache.current !== c) return;
+          c.pending = unconfirmedAnswers(c.pending, confirmed);
+          c.answers = confirmed;
+          c.answerWriteUncertain = false;
+          setAnswers([...confirmed, ...c.pending]);
+          persist();
+          if (!c.pending.length) {
+            if (!c.dirty.length) setOffline(false);
+            break;
+          }
+        }
+        const batch = c.pending.slice(0, 200);
+        c.answerWriteUncertain = true;
+        persist();
+        await rpc("answers_add", {
+          p_token: tok,
+          p_rows: batch.map((a) => ({
+            question_id: a.questionId,
+            module_id: a.moduleId,
+            lesson_id: a.lessonId,
+            selected: a.selected,
+            correct: a.correct,
+            seconds: Math.round(a.seconds),
+            mode: a.mode,
+            session_id: a.sessionId,
+            answered_at: a.at,
+            client_attempt_id: a.clientAttemptId,
+          })),
+        });
+        if (cache.current !== c) return;
+        c.pending = c.pending.slice(batch.length);
+        c.answers = [...c.answers, ...batch];
+        c.answerWriteUncertain = false;
+        persist();
+        if (!c.dirty.length && !c.pending.length) setOffline(false);
+      }
+    } catch {
+      if (cache.current === c) setOffline(true);
+    } finally {
+      answerWrites.current.delete(c);
     }
   }, [persist]);
 
-  const pushKey = useCallback(async (tok: string, key: keyof StudentState) => {
-    const c = cache.current;
-    if (!c) return;
+  const pushKey = useCallback(async (tok: string, c: Cache, key: keyof StudentState) => {
+    if (cache.current !== c || !c.dirty.includes(key)) return;
+    let inFlight = fieldWrites.current.get(c);
+    if (!inFlight) {
+      inFlight = new Set();
+      fieldWrites.current.set(c, inFlight);
+    }
+    if (inFlight.has(key)) return;
+    inFlight.add(key);
     try {
-      await rpc("state_put", { p_token: tok, p_key: key, p_value: c.state[key] ?? null });
-      c.dirty = c.dirty.filter((k) => k !== key);
-      persist();
-      setOffline(false);
-    } catch (e) {
-      if (e instanceof ApiError && e.message === "offline") setOffline(true);
+      while (cache.current === c && c.dirty.includes(key)) {
+        const snapshot = c.state[key];
+        await rpc("state_put", { p_token: tok, p_key: key, p_value: snapshot ?? null });
+        if (cache.current !== c) return;
+        // A newer edit remains dirty and is sent after this write has finished.
+        if (c.state[key] === snapshot) c.dirty = c.dirty.filter((k) => k !== key);
+        persist();
+        if (!c.dirty.length && !c.pending.length) setOffline(false);
+      }
+    } catch {
+      if (cache.current === c) setOffline(true);
+    } finally {
+      inFlight.delete(key);
     }
   }, [persist]);
 
   const load = useCallback(async (tok: string) => {
+    const generation = ++loadGeneration.current;
     try {
       const [me, remote, list, entitlements] = await Promise.all([
         rpc<Profile>("pilot_me", { p_token: tok }),
@@ -157,7 +204,8 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         rpc<Answer[]>("answers_list", { p_token: tok }),
         rpc<string[]>("learning_authorized_courses", { p_token: tok }),
       ]);
-      const local = read<Cache>(CACHE_KEY);
+      if (generation !== loadGeneration.current) return;
+      const local = cache.current ?? read<Cache>(CACHE_KEY);
       const sameStudent = local?.profileId === me.id;
       const merged: StudentState = { ...EMPTY };
       for (const k of KEYS) {
@@ -166,19 +214,26 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         (merged as Record<string, unknown>)[k] = v ?? EMPTY[k];
       }
       const pending = sameStudent ? local!.pending : [];
-      cache.current = { profileId: me.id, state: merged, dirty: sameStudent ? local!.dirty : [], pending, answers: list };
+      const unsent = sameStudent && local!.answerWriteUncertain ? unconfirmedAnswers(pending, list) : pending;
+      const nextCache: Cache = { profileId: me.id, state: merged, dirty: sameStudent ? local!.dirty : [], pending: unsent, answers: list };
+      cache.current = nextCache;
       persist();
       setProfile(me);
       setAuthorizedCourses(Array.isArray(entitlements) ? entitlements : []);
       setState(merged);
-      setAnswers([...list, ...pending]);
+      setAnswers([...list, ...unsent]);
       setStatus("ready");
       setOffline(false);
-      for (const k of cache.current.dirty) void pushKey(tok, k);
-      void flushAnswers(tok);
+      for (const k of nextCache.dirty) void pushKey(tok, nextCache, k);
+      void flushAnswers(tok, nextCache);
     } catch (e) {
+      if (generation !== loadGeneration.current) return;
       if (e instanceof ApiError && e.unauthorized) {
         write(TOKEN_KEY, null);
+        cache.current = null;
+        setProfile(null);
+        setState(EMPTY);
+        setAnswers([]);
         setToken(null);
         setAuthorizedCourses([]);
         setStatus("signed-out");
@@ -242,13 +297,18 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
   // Retry sync when the connection comes back.
   useEffect(() => {
     const onOnline = () => {
-      if (!token || !cache.current) return;
-      for (const k of cache.current.dirty) void pushKey(token, k);
-      void flushAnswers(token);
+      const c = cache.current;
+      if (!token) return;
+      if (!c || !c.dirty.length && !c.pending.length) {
+        void load(token);
+        return;
+      }
+      for (const k of c.dirty) void pushKey(token, c, k);
+      void flushAnswers(token, c);
     };
     window.addEventListener("online", onOnline);
     return () => window.removeEventListener("online", onOnline);
-  }, [token, pushKey, flushAnswers]);
+  }, [token, pushKey, flushAnswers, load]);
 
   const signIn = useCallback(async (code: string, name?: string, email?: string) => {
     const res = await rpc<{ token: string; student: Profile }>("pilot_sign_in", { p_code: code, p_name: name ?? null, p_email: email ?? null });
@@ -260,6 +320,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     const tok = token;
+    loadGeneration.current++;
     write(TOKEN_KEY, null);
     write(CACHE_KEY, null);
     write("almanac.profile", null);
@@ -282,17 +343,21 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
     if (!c.dirty.includes(key)) c.dirty.push(key);
     persist();
     clearTimeout(timers.current[key]);
-    timers.current[key] = setTimeout(() => void pushKey(token, key), 700);
+    timers.current[key] = setTimeout(() => void pushKey(token, c, key), 700);
   }, [persist, pushKey, token]);
 
   const addAnswers = useCallback((rows: Answer[]) => {
     if (!rows.length) return;
-    setAnswers((a) => [...a, ...rows]);
+    const attempts = rows.map((row) => ({
+      ...row,
+      clientAttemptId: row.clientAttemptId ?? globalThis.crypto?.randomUUID?.(),
+    }));
+    setAnswers((a) => [...a, ...attempts]);
     const c = cache.current;
     if (!c || !token) return;
-    c.pending = [...c.pending, ...rows];
+    c.pending = [...c.pending, ...attempts];
     persist();
-    void flushAnswers(token);
+    void flushAnswers(token, c);
   }, [flushAnswers, persist, token]);
 
   const saveProfile = useCallback(async (name: string, email: string) => {

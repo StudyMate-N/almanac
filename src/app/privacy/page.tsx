@@ -3,9 +3,9 @@ import {SiteHeader,SiteFooter} from "@/components/site/chrome";
 export const metadata:Metadata={title:"Privacy | Almanac",description:"How Almanac handles learning requests, payment information, course materials and student workspaces."};
 export default function PrivacyPage(){
  return <div className="alm-public min-h-screen"><SiteHeader/>
- <main className="mx-auto max-w-[850px] px-5 pb-20 pt-8">
+ <main className="alm-page alm-page-reading">
   <p className="text-xs font-bold uppercase tracking-widest text-violet-700">PRIVACY</p>
-  <h1 className="mt-3 font-display text-4xl font-semibold">Privacy and your learning materials</h1>
+  <h1 className="alm-page-title mt-3">Privacy and your learning materials</h1>
   <p className="mt-4 text-ink-body">We use information you share to prepare and deliver your selected Almanac learning services, communicate about your order, and maintain the learning workspace. We do not need your school login credentials.</p>
   <section className="mt-8 space-y-5 text-sm leading-relaxed text-ink-body">
    <div><h2 className="text-lg font-semibold text-ink">Information collected</h2><p className="mt-2">We collect your name, email address, course details, learning preferences, goals, uploaded syllabus or study documents, and progress within Almanac. If you report a bank transfer, we record the date, transaction reference and any receipt you elect to upload. We do not request banking passwords or store your card credentials.</p></div>

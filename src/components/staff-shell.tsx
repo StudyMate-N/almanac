@@ -46,8 +46,8 @@ export function StaffShell({ items, user, role, onSignOut, children }: { items: 
   const initial = (user ?? "?").trim().charAt(0).toUpperCase();
   return (
     <div className="alm-staff-shell flex min-h-dvh bg-[#F7F6FB] max-lg:flex-col">
-      <aside className="hidden w-[232px] flex-none bg-violet-deep lg:block">
-        <div className="sticky top-0 flex h-dvh flex-col gap-[22px] px-3.5 py-5">
+      <aside className="alm-workspace-sidebar hidden flex-none bg-violet-deep lg:block">
+        <div className="sticky top-0 flex h-dvh flex-col gap-4 px-3 py-4">
           <StaffLogo />
           <nav aria-label="Staff" className="flex flex-col gap-0.5">
             {items.map((it) => row(it))}
@@ -71,7 +71,7 @@ export function StaffShell({ items, user, role, onSignOut, children }: { items: 
           </div>
         </div>
       </aside>
-      <header className="sticky top-0 z-30 flex flex-col gap-2 bg-violet-deep px-4 pt-3 pb-2.5 lg:hidden">
+      <header className="sticky top-0 z-30 flex flex-col gap-1.5 bg-violet-deep px-[var(--alm-gutter)] py-2 lg:hidden">
         <div className="flex items-center justify-between gap-3">
           <StaffLogo />
           {onSignOut && (

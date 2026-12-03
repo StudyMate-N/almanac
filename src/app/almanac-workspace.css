@@ -7,20 +7,18 @@
  --alm-peach:#FFF4EC;--alm-rose:#FDEBEF;--alm-hairline:#E4DFF5;
  --alm-ink:#1B1530;--alm-muted:#5E5775;
  background:var(--alm-ground);color:var(--alm-ink);
- font-family:var(--font-sans);font-size:14px;
+ font-family:var(--font-sans);font-size:var(--alm-meta-size);
 }
 .alm-workspace h1,.alm-workspace h2,.alm-workspace h3,.alm-focus h1,.alm-focus h2,.alm-focus h3 {
  font-family:var(--font-display);line-height:1.18;letter-spacing:-.027em;
 }
-.alm-workspace .rounded-tile,.alm-focus .rounded-tile {border-radius:18px;}
-.alm-workspace .rounded-card,.alm-focus .rounded-card {border-radius:15px;}
 .alm-workspace .alm-desk-card,.alm-focus .alm-desk-card {
- background:#fff;border:1px solid var(--alm-hairline);border-radius:18px;
+ background:#fff;border:1px solid var(--alm-hairline);border-radius:var(--alm-radius-panel);
 }
 .alm-workspace .alm-desk-btn,.alm-focus .alm-desk-btn {
- display:inline-flex;min-height:44px;align-items:center;justify-content:center;
- border-radius:999px;background:var(--alm-violet);color:white;padding:9px 17px;
- font-size:13px;font-weight:750;gap:7px;
+ display:inline-flex;min-height:var(--alm-control-height);align-items:center;justify-content:center;
+ border-radius:999px;background:var(--alm-violet);color:white;padding:.5rem 1rem;
+ font-size:var(--alm-meta-size);font-weight:650;gap:.5rem;
 }
 .alm-workspace .alm-desk-btn:hover,.alm-focus .alm-desk-btn:hover {background:#4A2DE0;}
 .alm-workspace .alm-desk-btn-secondary,.alm-focus .alm-desk-btn-secondary {
@@ -42,7 +40,7 @@
 .alm-workspace .alm-chip-building {background:var(--alm-lilac);color:var(--alm-plum);}
 .alm-workspace .alm-desk-progress {height:7px;overflow:hidden;background:#EEEBF7;border-radius:999px;}
 .alm-workspace .alm-desk-progress>span {display:block;height:100%;background:var(--alm-violet);border-radius:999px;}
-.alm-workspace .alm-workspace-icon {object-fit:contain;width:20px;height:20px;}
+.alm-workspace .alm-workspace-icon {object-fit:contain;width:var(--alm-icon-size);height:var(--alm-icon-size);}
 .alm-workspace .alm-desk-panel {box-shadow:0 5px 24px rgba(42,27,120,.045);}
 .alm-focus .alm-lesson-content .bg-sky\/70,.alm-focus .alm-lesson-content .bg-sky {background:var(--alm-lilac);}
 .alm-focus .alm-lesson-content .text-sky-ink {color:var(--alm-plum);}
@@ -56,21 +54,20 @@
 .alm-workspace .alm-cover {background-image:url('/almanac-art/cover-pathophysiology.png');background-position:center;background-size:cover;}
 @media(max-width:767px){
  .alm-workspace h1 {font-size:26px;line-height:1.13;}
- .alm-workspace .alm-desk-card {border-radius:16px;}
 }
 @media(prefers-reduced-motion:reduce) {
  .alm-workspace *,.alm-focus * {animation:none!important;scroll-behavior:auto!important;}
 }
 
 /* Handoff refinements: intentional motion, consistent surfaces and tighter focus. */
-.alm-workspace .alm-desk-progress>span{transform-origin:left;animation:almFill 700ms cubic-bezier(.2,.7,.2,1) both}
+/* Progress bars render at their value; the 700 ms fill-in was decorative and over the 400 ms motion limit. */
 .alm-workspace .alm-desk-btn,.alm-focus .alm-desk-btn{transition:background-color .15s,transform .15s}
 .alm-workspace .alm-desk-btn:active,.alm-focus .alm-desk-btn:active{transform:scale(.98)}
 .alm-workspace .alm-cover{background-position:80% 55%;background-size:150% auto}
 .alm-focus .alm-lesson-content{font-size:15px;line-height:1.65}
 .alm-focus .alm-lesson-content .bg-peach.text-peach-ink{background:#FDEBEF;color:#8A1C37}
 .alm-focus .alm-lesson-content .bg-sky{background:#ECE7FF;color:#1B1530}
-.alm-workspace .alm-staff-header{background:#2A1B78;color:white;border-radius:18px;padding:20px 24px}
+.alm-workspace .alm-staff-header{background:#2A1B78;color:white;border-radius:var(--alm-radius-panel);padding:20px 24px}
 .alm-workspace .alm-staff-header a{color:white}
 @keyframes almFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.alm-workspace .alm-desk-progress>span{animation:none}}
@@ -78,7 +75,7 @@
 /* Sign-in and staff hierarchy from the October workspace handoff. */
 .alm-signin{position:relative;isolation:isolate}
 .alm-signin::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(75% 65% at 13% 5%,#DFF5EA 0%,transparent 72%),radial-gradient(75% 65% at 91% 34%,#ECE7FF 0%,transparent 76%),#F7F6FB}
-.alm-staff-topbar{padding:20px 24px;border-radius:18px;background:#2A1B78;color:#fff}
+.alm-staff-topbar{padding:20px 24px;border-radius:var(--alm-radius-panel);background:#2A1B78;color:#fff}
 .alm-staff-topbar .text-ink,.alm-staff-topbar .text-ink-muted{color:#fff!important}
 .alm-staff-topbar a{color:#fff}
 .alm-staff-topbar a.bg-lilac{color:#2A1B78!important}
@@ -87,3 +84,93 @@
 
 /* Video play button pulse (design 7a/14a). */
 @keyframes almPulse{0%{box-shadow:0 0 0 4px #FFE9DC,0 0 0 4px rgba(242,113,28,.45)}70%,100%{box-shadow:0 0 0 4px #FFE9DC,0 0 0 16px rgba(242,113,28,0)}}
+
+.alm-workspace .alm-workspace-main { padding-block-end: 2rem; }
+
+/* One navigation landmark and link set across viewport sizes. */
+.alm-workspace .alm-workspace-navigation {
+ width: 100%;
+ flex: none;
+ background: #fffdf7;
+ border-block-end: 1px solid var(--color-border);
+ color: #234338;
+}
+.alm-workspace-navigation-inner {
+ display: flex;
+ flex-direction: column;
+ gap: .75rem;
+ padding: .75rem var(--alm-gutter);
+}
+.alm-workspace-primary-nav {
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ gap: .125rem;
+}
+.alm-workspace-nav-link,
+.alm-workspace-navigation summary {
+ min-height: 44px;
+ padding: .375rem .625rem;
+ border-radius: .625rem;
+ font-weight: 650;
+ color: inherit;
+}
+.alm-workspace-nav-link {
+ display: flex;
+ align-items: center;
+ gap: .375rem;
+}
+.alm-workspace-primary-nav .alm-workspace-nav-link {
+ flex-direction: column;
+ justify-content: center;
+ padding-inline: .125rem;
+ font-size: .8125rem;
+}
+.alm-workspace-navigation summary { cursor: pointer; align-content: center; }
+.alm-workspace-tool-links { padding-inline-start: .5rem; }
+.alm-workspace-nav-link:hover,
+.alm-workspace-nav-link[aria-current],
+.alm-workspace-navigation summary:hover { background: #e5ece1; }
+.alm-workspace :where(a, summary, button, main):focus-visible {
+ outline: 2px solid #245b4a;
+ outline-offset: 2px;
+}
+.alm-workspace-skip {
+ position: absolute;
+ z-index: 30;
+ inset-block-start: .5rem;
+ inset-inline-start: .5rem;
+ padding: .75rem;
+ background: #fffdf7;
+ color: #234338;
+}
+.alm-workspace-skip:not(:focus) { clip-path: inset(50%); }
+
+@media (min-width: 64rem) {
+ .alm-workspace .alm-workspace-navigation {
+  width: var(--alm-sidebar-width);
+  border-block-end: 0;
+  border-inline-end: 1px solid var(--color-border);
+ }
+ .alm-workspace-navigation-inner {
+  position: sticky;
+  inset-block-start: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 1rem .75rem;
+ }
+ .alm-workspace-primary-nav { grid-template-columns: 1fr; }
+ .alm-workspace-primary-nav .alm-workspace-nav-link {
+  flex-direction: row;
+  justify-content: flex-start;
+  padding-inline: .625rem;
+  font-size: inherit;
+ }
+}
+
+.alm-workspace .alm-today-session {
+ background: #fffdf8;
+ border-color: #d5ddce;
+}
+.alm-workspace .alm-today-start { background: #284d3b; color: #fff; }
+.alm-workspace .alm-today-start:hover { background: #1e3a2d; }
+.alm-workspace .alm-today-activity { font-size: clamp(1.375rem, 2.2vw, 1.625rem); }

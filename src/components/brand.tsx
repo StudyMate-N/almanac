@@ -1,19 +1,19 @@
 import Link from "next/link";
 
-/** Almanac approved public mark: violet square, white ring and orange accent dot. */
+/** Waypoint A from the supplied Almanac brand kit. */
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#5B3DF5" />
-      <circle cx="16" cy="16" r="8" fill="none" stroke="#fff" strokeWidth="2.2" />
-      <circle cx="22" cy="10" r="3.25" fill="#F2711C" />
+    <svg width={size} height={size} viewBox="36 14 204 192" aria-hidden="true">
+      <path d="M 58 182 L 116 32 M 158 32 L 216 182" fill="none" stroke="#2346ED" strokeWidth="23" strokeLinecap="round" strokeLinejoin="round"/>
+      <rect x="96" y="120" width="82" height="22" rx="11" fill="#2346ED"/>
+      <circle cx="212" cy="40" r="17" fill="#FF6847"/>
     </svg>
   );
 }
 
 export function Logo({ href = "/", size = 32, textClass = "text-xl" }: { href?: string; size?: number; textClass?: string }) {
   return (
-    <Link href={href} className={`flex items-center gap-2 font-display font-extrabold tracking-[-.045em] text-ink ${textClass}`}>
+    <Link href={href} className={`flex items-center gap-2 font-sans font-semibold tracking-[-.035em] text-ink ${textClass}`}>
       <LogoMark size={size} />
       <span>Almanac</span>
     </Link>

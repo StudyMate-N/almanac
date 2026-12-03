@@ -1,0 +1,100 @@
+name: Contemporary Scholarship visual regression
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "public/almanac-art/**"
+      - "package*.json"
+      - "scripts/check-scholarship-browser.mjs"
+      - "scripts/check-site-scale.mjs"
+      - "scripts/compare-site-scale.mjs"
+      - ".github/workflows/scholarship-browser.yml"
+permissions:
+  contents: read
+concurrency:
+  group: scholarship-browser-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CONTEXT: deploy-preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --prefix /tmp/almanac-browser --no-package-lock --no-audit --no-fund playwright@1.57.0
+      - run: /tmp/almanac-browser/node_modules/.bin/playwright install --with-deps chromium
+      - run: node scripts/check-scholarship-browser.mjs
+        env:
+          ALMANAC_PLAYWRIGHT_MODULE: file:///tmp/almanac-browser/node_modules/playwright/index.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scholarship-visual-evidence
+          path: visual-evidence/
+          if-no-files-found: ignore
+  site-scale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CONTEXT: deploy-preview
+      ALMANAC_PLATFORM_PREVIEW: "1"
+      ALMANAC_PLAYWRIGHT_MODULE: file:///tmp/almanac-browser/node_modules/playwright/index.mjs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.before || github.event.pull_request.base.sha }}
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            baseline/package-lock.json
+            candidate/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: baseline
+      - run: npm ci && npm run build
+        working-directory: candidate
+      - run: npm install --prefix /tmp/almanac-browser --no-package-lock --no-audit --no-fund playwright@1.57.0
+      - run: /tmp/almanac-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Capture and compare both builds
+        run: |
+          (cd baseline && exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3142) &
+          before_pid=$!
+          (cd candidate && exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3143) &
+          after_pid=$!
+          trap 'kill "$before_pid" "$after_pid"' EXIT
+          for port in 3142 3143; do
+            curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent "http://127.0.0.1:${port}/" -o /dev/null
+          done
+          ALMANAC_VISUAL_URL=http://127.0.0.1:3142 ALMANAC_VISUAL_OUTPUT=site-scale/before node candidate/scripts/check-site-scale.mjs
+          ALMANAC_VISUAL_URL=http://127.0.0.1:3143 ALMANAC_VISUAL_OUTPUT=site-scale/after ALMANAC_VISUAL_ASSERT=1 node candidate/scripts/check-site-scale.mjs
+          node candidate/scripts/compare-site-scale.mjs site-scale
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: almanac-site-scale-comparison
+          path: site-scale/
+          if-no-files-found: ignore
+  font-lock-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Resolve approved self-hosted font packages in disposable CI checkout
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-exact --no-audit --no-fund @fontsource-variable/newsreader @fontsource-variable/instrument-sans @fontsource-variable/source-sans-3
+          node -e 'const l=require("./package-lock.json");for(const n of ["newsreader","instrument-sans","source-sans-3"]){const k="@fontsource-variable/"+n;console.log("FONT_LOCK "+JSON.stringify({name:k,version:l.packages[""].dependencies[k],entry:l.packages["node_modules/"+k]}))}'

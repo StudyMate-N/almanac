@@ -64,7 +64,7 @@ export default function Guide() {
         </div>
         <span className="hidden text-[13px] text-ink-muted sm:block">About {minutes} min read</span>
       </header>
-      <div className="mx-auto grid max-w-[1400px] gap-8 px-4 pt-6 pb-16 sm:px-8 sm:pt-10 lg:grid-cols-[220px_minmax(0,680px)] lg:justify-between xl:grid-cols-[220px_minmax(0,680px)_260px] print:block print:p-0">
+      <div className="alm-reader-layout grid pt-6 pb-16 lg:grid-cols-[220px_minmax(0,680px)] lg:justify-between xl:grid-cols-[220px_minmax(0,680px)_260px] print:block print:p-0">
         <nav aria-label="On this page" className="sticky top-[92px] hidden self-start lg:block print:hidden">
           <p className="mb-2 px-2.5 text-[11px] font-extrabold tracking-[.12em] text-ink-muted">ON THIS PAGE</p>
           <ul className="flex flex-col gap-0.5">
@@ -79,7 +79,7 @@ export default function Guide() {
         </nav>
         <article className="guide min-w-0">
           <p className="text-[13px] text-ink-muted">{mod.kind === "section" ? `Section ${mod.number}` : course?.title}</p>
-          <h1 className="mt-1 mb-6 font-display text-[30px] leading-[1.05] font-bold tracking-[-.04em] sm:text-[40px]">{mod.title}</h1>
+          <h1 className="alm-reader-heading mt-1 mb-5 font-display font-bold tracking-[-.04em]">{mod.title}</h1>
           {topics.length > 0 && (
             <section id="key-points" className="mb-9 scroll-mt-24 rounded-[16px] border border-hairline bg-white p-5 break-inside-avoid-page">
               <p className="mb-3 text-[11px] font-extrabold tracking-[.12em] text-violet-700">KEY POINTS BY TOPIC</p>

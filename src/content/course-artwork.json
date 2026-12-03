@@ -1,0 +1,101 @@
+{
+  "advanced-pathophysiology": {
+    "src": "/almanac-art/editorial-pathophysiology.jpg",
+    "figmaNode": "67:187",
+    "width": 480,
+    "height": 360,
+    "bytes": 196306,
+    "fnv1a": 4015230259,
+    "concept": "Interconnected organ systems"
+  },
+  "advanced-pharmacology": {
+    "src": "/almanac-art/editorial-pharmacology.jpg",
+    "figmaNode": "67:188",
+    "width": 480,
+    "height": 360,
+    "bytes": 218145,
+    "fnv1a": 2102607178,
+    "concept": "Drug–system relationships"
+  },
+  "pathophysiology": {
+    "src": "/almanac-art/courses/pathophysiology.jpg",
+    "figmaNode": "82:187",
+    "width": 480,
+    "height": 360,
+    "bytes": 265461,
+    "fnv1a": 3775997729,
+    "concept": "Cellular injury and adaptation"
+  },
+  "pharmacology": {
+    "src": "/almanac-art/courses/pharmacology.jpg",
+    "figmaNode": "82:188",
+    "width": 480,
+    "height": 360,
+    "bytes": 197718,
+    "fnv1a": 3345804777,
+    "concept": "Medicines and molecules"
+  },
+  "advanced-health-assessment": {
+    "src": "/almanac-art/courses/advanced-health-assessment.jpg",
+    "figmaNode": "82:189",
+    "width": 480,
+    "height": 360,
+    "bytes": 224247,
+    "fnv1a": 3058800091,
+    "concept": "Diagnostic reasoning"
+  },
+  "health-assessment": {
+    "src": "/almanac-art/courses/health-assessment.jpg",
+    "figmaNode": "82:190",
+    "width": 480,
+    "height": 360,
+    "bytes": 230164,
+    "fnv1a": 1799652065,
+    "concept": "Observation and vital signs"
+  },
+  "medical-surgical-nursing": {
+    "src": "/almanac-art/courses/medical-surgical-nursing.jpg",
+    "figmaNode": "82:191",
+    "width": 480,
+    "height": 360,
+    "bytes": 215264,
+    "fnv1a": 1950924850,
+    "concept": "Adult clinical care"
+  },
+  "fundamentals-of-nursing": {
+    "src": "/almanac-art/courses/fundamentals-of-nursing.jpg",
+    "figmaNode": "82:192",
+    "width": 480,
+    "height": 360,
+    "bytes": 186913,
+    "fnv1a": 3146173825,
+    "concept": "Safe bedside care"
+  },
+  "maternal-child-nursing": {
+    "src": "/almanac-art/courses/maternal-child-nursing.jpg",
+    "figmaNode": "83:187",
+    "width": 480,
+    "height": 360,
+    "bytes": 227129,
+    "fnv1a": 3146475818,
+    "concept": "Pregnancy and newborn care"
+  },
+  "mental-health-nursing": {
+    "src": "/almanac-art/courses/mental-health-nursing.jpg",
+    "figmaNode": "83:188",
+    "width": 480,
+    "height": 360,
+    "bytes": 182680,
+    "fnv1a": 941744173,
+    "concept": "Therapeutic communication"
+  },
+  "pediatric-nursing": {
+    "src": "/almanac-art/courses/pediatric-nursing.jpg",
+    "figmaNode": "83:189",
+    "width": 480,
+    "height": 360,
+    "bytes": 243771,
+    "fnv1a": 2716327331,
+    "concept": "Child-centered care"
+  }
+}

@@ -13,10 +13,10 @@ export default function ContactPage() {
   const whatsApp=digits?
     "https://wa.me/"+digits+"?text="+encodeURIComponent("Hello Almanac, I need help with a learning course or request.") : null;
   return <div className="alm-public min-h-screen"><SiteHeader/>
-    <main className="mx-auto max-w-[880px] px-4 pb-24 pt-8 sm:px-6">
+    <main className="alm-page alm-page-reading">
       <p className="text-xs font-bold uppercase tracking-widest text-violet-700">Contact Almanac</p>
-      <h1 className="mt-3 font-display text-[42px] font-semibold">Talk to a person.</h1>
-      <p className="mt-3 max-w-2xl text-lg text-ink-body">For questions about learning resources, existing requests, or access to Almanac, reach our support team.</p>
+      <h1 className="alm-page-title mt-3">Talk to a person.</h1>
+      <p className="alm-body-copy mt-3 max-w-2xl text-ink-body">For questions about learning resources, existing requests, or access to Almanac, reach our support team.</p>
       <div className="mt-7 grid gap-3 sm:grid-cols-2">
         <div className="alm-card p-5">
           <h2 className="font-display text-xl font-semibold">General support</h2>

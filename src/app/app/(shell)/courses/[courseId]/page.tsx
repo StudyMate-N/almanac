@@ -5,6 +5,7 @@ import {useState} from "react";
 import {ArrowRightIcon,CheckIcon} from "@/components/icons";
 import {Ring} from "@/components/player/outline";
 import {courseById,groupsInModule} from "@/content/course";
+import { courseArtworkFor } from "@/content/course-artwork";
 import {EXAMS} from "@/lib/config";
 import {minutesFor} from "@/lib/minutes";
 import {moduleWeeks,planFor,weekToday} from "@/lib/plan";
@@ -24,15 +25,16 @@ export default function CourseOutline(){
  if(!course||course.status!=="open"||!authorizedCourses.includes(courseId))return <p className="rounded-[16px] border border-hairline bg-white p-5 text-[14px]">
    This course is not available in your paid learning plan. <Link href="/app/courses" className="font-bold text-violet-700">See your courses →</Link>
  </p>;
- if(courseId==="advanced-pharmacology")return <div className="mx-auto flex max-w-[1128px] flex-col gap-4">
+ const image = courseArtworkFor(courseId);
+ if(courseId==="advanced-pharmacology")return <div className="alm-workspace-page flex flex-col gap-4">
     <nav aria-label="Breadcrumb" className="text-[12px] text-ink-muted"><Link href="/app/courses" className="hover:text-violet-700">Courses</Link> / <b className="text-ink">{course.title}</b></nav>
-    <section className="grid overflow-hidden rounded-[20px] border border-hairline bg-white md:grid-cols-[minmax(0,1fr)_420px]">
-      <div className="h-[150px] md:order-2 md:h-auto md:min-h-[240px]" role="img" aria-label="Advanced Pharmacology course cover" style={{background:'#E6E0F8 url("/almanac-art/cover-pharmacology.png") 78% 55%/cover no-repeat'}}/>
-      <div className="flex flex-col gap-2.5 p-5 sm:px-7 sm:py-6" style={{background:"radial-gradient(60% 120% at 0% 0%,#DFF5EA 0%,rgba(223,245,234,0) 70%)"}}>
+    <section className="alm-desk-card alm-learner-course-row alm-learner-course-outline overflow-hidden">
+      {image && <div className="alm-learner-media"><img src={image} width={480} height={360} alt=""/></div>}
+      <div className="flex flex-col gap-2.5 alm-card-pad" style={{background:"radial-gradient(60% 120% at 0% 0%,#DFF5EA 0%,rgba(223,245,234,0) 70%)"}}>
         <span className="text-[11px] font-extrabold tracking-[.14em] text-violet-700 uppercase">NUR-635 · {course.category}</span>
-        <h1 className="font-display text-[26px] leading-[1.05] font-bold tracking-[-.04em] sm:text-[36px]">Midterm preparation · Topics 1–8</h1>
+        <h1 className="alm-workspace-heading font-display font-bold tracking-[-.04em]">Midterm preparation · Topics 1–8</h1>
         <p className="max-w-[540px] text-[14px] leading-[1.6] text-ink-body">Review your lessons, strengthen the drug mechanisms and test your clinical reasoning. Your progress is saved as you practise.</p>
-        <div className="mt-1.5"><Link href="/app/midterm/nur635" className="inline-flex h-[42px] items-center rounded-full bg-violet px-5 text-[13.5px] font-bold text-white hover:bg-[#4A2DE6]">Open your midterm course →</Link></div>
+        <div className="mt-1.5"><Link href="/app/midterm/nur635" className="inline-flex min-h-11 items-center rounded-full bg-violet px-5 text-[13.5px] font-bold text-white hover:bg-[#4A2DE6]">Open your midterm course →</Link></div>
         <p className="mt-1.5 max-w-[600px] text-[11.5px] leading-normal text-ink-muted">Your course includes topic lessons, explained practice questions, flashcards and a timed midterm rehearsal once the reviewed materials are released.</p>
       </div>
     </section>
@@ -56,20 +58,20 @@ export default function CourseOutline(){
  const stat=(m:{id:string})=>{const ps=groupsInModule(m.id).flatMap(g=>g.pages);const c=ps.filter(p=>done(p.id)).length;return ps.length>0&&c===ps.length?"done":c>0||m.id===current?.id?"progress":"none";};
  const counts={done:sections.filter(m=>stat(m)==="done").length,progress:sections.filter(m=>stat(m)==="progress").length,none:sections.filter(m=>stat(m)==="none").length};
  const startDone=start?groupsInModule(start.id).flatMap(g=>g.pages).every(p=>done(p.id)):false;
- return <div className="mx-auto flex max-w-[1128px] flex-col gap-4">
+ return <div className="alm-workspace-page flex flex-col gap-4">
   <nav aria-label="Breadcrumb" className="text-[12px] text-ink-muted"><Link href="/app/courses" className="hover:text-violet-700">Courses</Link> / <b className="text-ink">{course.title}</b></nav>
-  <section className="grid overflow-hidden rounded-[20px] border border-hairline bg-white md:grid-cols-[minmax(0,1fr)_420px]">
-   <div className="h-[150px] md:order-2 md:h-auto md:min-h-[240px]" role="img" aria-label={`${course.title} course cover`} style={{background:'#E6E0F8 url("/almanac-art/cover-pathophysiology.png") 78% 55%/cover no-repeat'}}/>
-   <div className="flex min-w-0 flex-col gap-2.5 p-5 sm:px-7 sm:py-6" style={{background:"radial-gradient(60% 120% at 0% 0%,#DFF5EA 0%,rgba(223,245,234,0) 70%)"}}>
+  <section className="alm-desk-card alm-learner-course-row alm-learner-course-outline overflow-hidden">
+   {image && <div className="alm-learner-media"><img src={image} width={480} height={360} alt=""/></div>}
+   <div className="flex min-w-0 flex-col gap-2.5 alm-card-pad" style={{background:"radial-gradient(60% 120% at 0% 0%,#DFF5EA 0%,rgba(223,245,234,0) 70%)"}}>
     <span className="text-[11px] font-extrabold tracking-[.14em] text-violet-700 uppercase">{course.category}</span>
-    <h1 className="font-display text-[26px] leading-[1.05] font-bold tracking-[-.04em] sm:text-[36px]">{course.title}</h1>
+    <h1 className="alm-workspace-heading font-display font-bold tracking-[-.04em]">{course.title}</h1>
     <p className="hidden max-w-[540px] text-[14px] leading-[1.6] text-ink-body sm:block">{course.blurb}</p>
     <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
-     {resume&&<Link href={`/app/learn/${resume.id}`} className={`flex h-[42px] max-w-full min-w-0 items-center gap-2.5 rounded-full bg-violet pr-[18px] text-[13.5px] font-bold text-white hover:bg-[#4A2DE6] max-sm:w-full ${resumeVideo?"pl-1.5":"pl-[18px]"}`}>
+     {resume&&<Link href={`/app/learn/${resume.id}`} className={`flex min-h-11 max-w-full min-w-0 items-center gap-2.5 rounded-full bg-violet pr-[18px] text-[13.5px] font-bold text-white hover:bg-[#4A2DE6] max-sm:w-full ${resumeVideo?"pl-1.5":"pl-[18px]"}`}>
       {resumeVideo&&<span className="grid h-[30px] w-[30px] flex-none place-items-center rounded-full bg-[#EA6512]" aria-hidden="true"><span className="ml-0.5 h-0 w-0 border-y-[5.5px] border-l-[9px] border-y-transparent border-l-white"/></span>}
       <span className="truncate">{doneCount?"Continue":"Start"} · {resume.title}</span>{!resumeVideo&&<ArrowRightIcon size={14}/>}
      </Link>}
-     <Link href={`/app/setup?course=${course.id}`} className="hidden h-[42px] items-center rounded-full border border-[#D9D2F3] px-4 text-[13.5px] font-bold whitespace-nowrap text-violet-deep hover:bg-mist sm:flex">
+     <Link href={`/app/setup?course=${course.id}`} className="hidden min-h-11 items-center rounded-full border border-[#D9D2F3] px-4 text-[13.5px] font-bold whitespace-nowrap text-violet-deep hover:bg-mist sm:flex">
       {plan?`Week ${week} of ${plan.courseWeeks} · edit plan`:"Set up your plan"}
      </Link>
      <div className="flex items-center gap-2.5 max-sm:order-first sm:ml-2.5">

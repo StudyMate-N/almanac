@@ -101,13 +101,13 @@ export function PaymentSteps({invoice,bank,id,token,whatsappNumber,onRefresh}:{
   finally{setBusy(false);}
  }
 
- return <section className="alm-card p-5 sm:p-6 print:hidden" aria-label="Payment steps">
+ return <section className="alm-card alm-card-pad print:hidden" aria-label="Payment steps">
   <p className="alm-eyebrow">Manual bank transfer · Secure invoice</p>
-  <h2 className="mt-2 text-[26px] font-bold">Pay your invoice, then send us the details.</h2>
+  <h2 className="alm-section-title mt-2">Pay your invoice, then send us the details.</h2>
   <p className="mt-2 text-sm text-ink-body">Everything you need is here. Save your invoice, make a transfer, and report it below. We'll check the bank payment and issue your access code after verification.</p>
 
-  {!canTransfer?<div role="status" className={`mt-5 flex items-start gap-4 rounded-[14px] border p-5 ${completed?"alm-state-ready":reported?"alm-state-waiting":expired?"alm-state-expired":"border-hairline bg-mist"}`}>
-    <div className="hidden h-16 w-16 shrink-0 bg-contain bg-center bg-no-repeat sm:block" style={{backgroundImage:`url("/almanac-art/${completed?"state-payment-verified":reported?"state-payment-reported":expired?"state-quote-expired":"state-not-started"}.png")`}} aria-hidden="true"/>
+  {!canTransfer?<div role="status" className={`mt-5 flex items-start gap-4 rounded-panel border alm-card-pad ${completed?"alm-state-ready":reported?"alm-state-waiting":expired?"alm-state-expired":"border-hairline bg-mist"}`}>
+    <div className="hidden size-12 shrink-0 bg-contain bg-center bg-no-repeat sm:block" style={{backgroundImage:`url("/almanac-art/${completed?"state-payment-verified":reported?"state-payment-reported":expired?"state-quote-expired":"state-not-started"}.png")`}} aria-hidden="true"/>
     <div className="min-w-0">
     <h3 className="font-semibold">{completed?"Bank payment verified":reported?"Payment report received":expired?"Your seven-day bank quote has expired":"Your CAD payment amount is not ready yet"}</h3>
     <p className="mt-2 text-sm text-ink-body">
@@ -124,7 +124,7 @@ export function PaymentSteps({invoice,bank,id,token,whatsappNumber,onRefresh}:{
     </div>}
     </div>
   </div>:<>
-   <div className="mt-5 rounded-[14px] border border-[#FFCCB0] bg-[#FFF6F0] p-5">
+   <div className="mt-5 rounded-panel border border-[#FFCCB0] bg-[#FFF6F0] alm-card-pad">
     <p className="text-[12px] font-bold text-[#A8430A]">1 · Transfer this amount in CAD</p>
     <p className="mt-2 font-display text-[34px] font-extrabold">{cad(invoice.payableCadCents!)}</p>
     <p className="mt-1 text-xs text-ink-body">Fixed for invoice {invoice.invoiceRef} · USD list price: ${invoice.quoteUsd.toFixed(2)} · Pay by {invoice.quoteValidUntil?new Date(invoice.quoteValidUntil).toLocaleDateString("en-US"):"the deadline on your invoice"}</p>
@@ -138,14 +138,14 @@ export function PaymentSteps({invoice,bank,id,token,whatsappNumber,onRefresh}:{
     </div>
     <p className="mt-3 text-xs text-ink-muted">The invoice uses the Bank of Canada reference rate published on {invoice.rateDate||"the rate date shown"}, locked when the invoice was created. Your bank may charge transfer fees; request that the full invoiced CAD amount reaches the beneficiary.</p>
    </div>
-   <div className="mt-4 rounded-[14px] border border-hairline bg-white p-5">
+   <div className="mt-4 rounded-panel border border-hairline bg-white alm-card-pad">
     <div className="flex flex-wrap items-center justify-between gap-2">
      <h3 className="font-semibold">2 · Bank details</h3>
      <button type="button" onClick={()=>void copy(instructions,"all")} className="min-h-11 rounded-full bg-lilac px-4 py-2 text-[13px] font-semibold text-violet-700">
        {copied==="all"?"All details copied ✓":"Copy all bank details"}
      </button>
     </div>
-    <dl className="mt-4 divide-y divide-hairline">
+    <dl className="alm-bank-details mt-3">
      {([
        ["Beneficiary name",bank!.beneficiary],
        ["Bank name",bank!.name],
@@ -156,7 +156,7 @@ export function PaymentSteps({invoice,bank,id,token,whatsappNumber,onRefresh}:{
        ["Bank address",bank!.address],
        ["Account currency",bank!.currency],
        ["Payment reference",invoice.invoiceRef],
-     ] as const).map(([label,value])=><div key={label} className="flex min-w-0 items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+     ] as const).map(([label,value])=><div key={label} className="flex min-w-0 items-center justify-between gap-2">
        <div className="min-w-0 flex-1"><dt className="text-xs text-ink-muted">{label}</dt>
        <dd className="mt-0.5 break-words text-sm font-semibold select-text">{value}</dd></div>
        <button type="button" aria-label={`Copy ${label}`} onClick={()=>void copy(value,label)} className="min-h-11 shrink-0 rounded-full border border-hairline bg-white px-4 py-2 text-[13px] font-semibold text-violet-700">
@@ -167,7 +167,7 @@ export function PaymentSteps({invoice,bank,id,token,whatsappNumber,onRefresh}:{
     <p className="mt-4 text-xs text-ink-muted">The account beneficiary is {bank!.beneficiary}, receiving payments for Almanac services. If your bank requests information not shown here (such as international routing details), contact us before sending money.</p>
    </div>
   </>}
-  <div id="payment-report" className="mt-5 rounded-[14px] border border-hairline bg-white p-5">
+  <div id="payment-report" className="mt-5 rounded-panel border border-hairline bg-white alm-card-pad">
    <h3 className="font-semibold">3 · Tell us you've paid</h3>
    {completed?<p className="mt-2 text-sm text-ink-body">Your payment has been verified. Access is issued by Almanac staff using the email associated with your invoice.</p>:
     reported?<p className="mt-2 text-sm text-ink-body">Your transfer report is recorded. Staff will independently verify the bank receipt and issue access when it matches. Contact support if you need to correct a reference.</p>:
@@ -176,26 +176,26 @@ export function PaymentSteps({invoice,bank,id,token,whatsappNumber,onRefresh}:{
      <p className="text-sm text-ink-body">Use a bank reference, a screenshot/receipt, or both. A screenshot is optional if you have a transfer reference. {expired?"Only report a transfer that you actually sent before this quote expired. Do not send a new transfer against the expired amount.":""}</p>
      <div className="grid gap-3 sm:grid-cols-2">
       <label className="block text-sm font-semibold">Bank transfer reference (if available)
-       <input className="mt-2 min-h-12 w-full rounded-xl border border-hairline px-3 py-3 text-base" value={reference} maxLength={120} onChange={e=>setReference(e.target.value)} placeholder="e.g. transfer confirmation number"/>
+       <input className="mt-2 alm-form-field w-full border border-hairline px-3 py-2 text-base" value={reference} maxLength={120} onChange={e=>setReference(e.target.value)} placeholder="e.g. transfer confirmation number"/>
       </label>
       <label className="block text-sm font-semibold">Date transfer was sent
-       <input className="mt-2 min-h-12 w-full rounded-xl border border-hairline px-3 py-3 text-base" required type="date" value={date} onChange={e=>setDate(e.target.value)}/>
+       <input className="mt-2 alm-form-field w-full border border-hairline px-3 py-2 text-base" required type="date" value={date} onChange={e=>setDate(e.target.value)}/>
       </label>
      </div>
      <label className="block text-sm font-semibold">Screenshot or PDF receipt (optional)
       <input type="file" accept="image/png,image/jpeg,application/pdf" onChange={e=>setReceipt(e.target.files?.[0]??null)}
-       className="mt-2 block w-full rounded-xl border border-hairline p-3 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-lilac file:px-3 file:py-2 file:font-semibold file:text-violet-700"/>
+       className="alm-form-field mt-2 block w-full border border-hairline p-3 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-lilac file:px-3 file:py-2 file:font-semibold file:text-violet-700"/>
      </label>
      <p className="text-xs text-ink-muted">Up to 2 private receipts per invoice, maximum 5 MB each. Please redact unrelated transactions, account balances, and personal details before uploading.</p>
      {proofs.length>0&&<p className="text-xs font-semibold text-violet-700">{proofs.length} receipt file(s) already attached.</p>}
-     <button type="submit" disabled={busy} className="min-h-12 rounded-full bg-violet px-6 font-semibold text-white disabled:opacity-50">
+     <button type="submit" disabled={busy} className="alm-action disabled:opacity-50">
       {busy?"Sending payment details…":"Send payment details for verification →"}
      </button>
     </form>}
    {notice&&<p role="status" className="mt-3 rounded-xl bg-mist p-3 text-sm text-ink-body">{notice}</p>}
    {invoice.paymentStatus==="reported"&&<p className="mt-3 rounded-xl bg-mist p-3 text-sm text-ink-body">Payment reported. We are waiting for confirmation in the receiving account. Reporting a transfer does not itself verify payment.</p>}
   </div>
-  <div className="mt-5 rounded-[14px] bg-[#F6F4FB] p-5">
+  <div className="mt-5 rounded-panel bg-[#F6F4FB] alm-card-pad">
    <h3 className="font-semibold">Need help? Choose a contact method.</h3>
    <p className="mt-2 text-sm text-ink-body">Mention invoice {invoice.invoiceRef} when contacting support. You don't need to share your private invoice link or banking credentials.</p>
    <div className="mt-4 flex flex-wrap gap-3">

@@ -65,7 +65,7 @@ export default function ExternalEnrollmentPage(){
   {key:"invite",label:"Invite a learner",href:"/coach/external-enrollment",active:true},
   {key:"nur635",label:"NUR-635 midterm",href:"/coach/nur635-midterm"},
  ];
- return <StaffShell items={nav} user={who.label||"Staff"} role={who.role}><main className="alm-staff mx-auto max-w-[840px] px-4 pb-24 pt-6 sm:px-10 sm:pt-8">
+ return <StaffShell items={nav} user={who.label||"Staff"} role={who.role}><main className="alm-staff alm-staff-content">
    <header className="flex flex-col gap-1">
     <p className="text-[11px] font-extrabold tracking-[.12em] text-violet-700 uppercase">Owner · Learner accounts</p>
     <h1 className="font-display text-[28px] leading-[1.05] font-bold tracking-[-.04em] sm:text-[36px]">Invite an approved learner</h1>

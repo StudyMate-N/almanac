@@ -3,9 +3,9 @@ import {SiteHeader,SiteFooter} from "@/components/site/chrome";
 export const metadata:Metadata={title:"Terms of Service | Almanac",description:"Almanac learning package, delivery, academic integrity and payment terms."};
 export default function TermsPage(){
  return <div className="alm-public min-h-screen"><SiteHeader/>
- <main className="mx-auto max-w-[850px] px-5 pb-20 pt-8">
+ <main className="alm-page alm-page-reading">
   <p className="text-xs font-bold uppercase tracking-widest text-violet-700">TERMS</p>
-  <h1 className="mt-3 font-display text-4xl font-semibold">Learning service terms</h1>
+  <h1 className="alm-page-title mt-3">Learning service terms</h1>
   <p className="mt-4 text-ink-body">Almanac provides educational study resources, review materials and learning tools. Materials are aids to your own understanding and practice, not a substitute for attending your course, receiving clinical advice or completing assessed work yourself.</p>
   <div className="mt-8 space-y-6 text-sm leading-relaxed text-ink-body">
    <section><h2 className="text-lg font-semibold text-ink">What your package includes</h2><p className="mt-2">Each package lists its defined module coverage, included instructional formats, practice materials, and any optional enhancements. A module is a defined body of learning objectives, not an unlimited collection of subjects. Additional scope needs your explicit approval and a separate price before it is prepared.</p></section>

@@ -48,8 +48,11 @@ function Practice() {
   const [mods, setMods] = useState<string[]>([]);
   const [type, setType] = useState<"all" | "single" | "multiple">("all");
   const [level, setLevel] = useState<"all" | "recall" | "application" | "analysis">("all");
-  const [pool, setPool] = useState<"all" | "new" | "missed" | "flagged">("all");
-  const [want, setWant] = useState<number>(10);
+  const [pool, setPool] = useState<"all" | "new" | "missed" | "flagged">(() => sp.get("pool") === "missed" ? "missed" : "all");
+  const [want, setWant] = useState<number>(() => {
+    const n = Number(sp.get("n"));
+    return n === 5 || n === 10 || n === 20 || n === 40 ? n : 10;
+  });
   const [mode, setMode] = useState<"tutor" | "exam">("tutor");
 
   const withQs = modules.filter((m) => questions.some((q) => q.moduleId === m.id));
@@ -83,7 +86,7 @@ function Practice() {
   const lessonSets = lessons.filter((l) => questions.some((q) => q.lessonId === l.id));
 
   return (
-    <div className="max-w-[1040px]">
+    <div className="alm-workspace-page">
       <PageHeader eyebrow={course?.title} title="Practice" />
       {owned.length > 1 && (
         <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Course">
@@ -128,7 +131,7 @@ function Practice() {
             })}
           </section>
 
-          <section className="flex flex-col gap-5 rounded-[20px] border border-hairline bg-white p-5 sm:p-6" aria-labelledby="build-title">
+          <section className="flex flex-col gap-5 rounded-[20px] border border-hairline bg-white alm-card-pad" aria-labelledby="build-title">
             <h2 id="build-title" className="font-display text-[22px] font-bold">
               Build your own set
             </h2>

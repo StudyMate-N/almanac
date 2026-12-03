@@ -11,17 +11,21 @@ import { FocusProgress } from "@/components/focus-bar";
 import { kindLabel, Outline } from "@/components/player/outline";
 import { VideoLedTopic, videoLedBlocks } from "@/components/player/video-led";
 import { ReportButton, TutorButton } from "@/components/tutor";
+import { StudyAsTabs } from "@/components/player/study-as-tabs";
 import { courseById, lessonById, lessons, modulesInCourse, moduleById, questionById } from "@/content/course";
 import type { Card, Lesson, Question } from "@/content/types";
 import { minutesFor } from "@/lib/minutes";
 import { useStudent } from "@/lib/store";
+import { formatOptions } from "@/lib/format-data";
+import { topicFormats } from "@/lib/study-formats";
+import { useCourse } from "@/lib/use-course";
 
 const SELF_COMPLETING = new Set(["reading", "activity", "summary", "video", "topic"]);
 
 export default function Player() {
   const { lessonId } = useParams<{ lessonId: string }>();
   const { state, answers, update, isVisible, isApproved, preview, authorizedCourses } = useStudent();
-  const [drawer, setDrawer] = useState(false);
+  const outlineDialog = useRef<HTMLDialogElement>(null);
   const [videoFocus, setVideoFocus] = useState(false);
   const scrollToVideo = () => {
     const target = document.querySelector<HTMLElement>("[data-patho-video-anchor]");
@@ -39,6 +43,8 @@ export default function Player() {
   const visibleQ = (q: Question) => isVisible(q.id, q);
   const visibleCards = (c: Card) => isVisible(c.id, c);
   const open = page ? isOpen(page) : false;
+  // Entitlement- and approval-filtered content for this course: the only source for "Study this topic as".
+  const scoped = useCourse(mod?.courseId);
 
   const markDone = () => {
     if (page && entitled && !state.lessons[page.id]) update("lessons", { ...state.lessons, [page.id]: { at: new Date().toISOString() } });
@@ -62,7 +68,7 @@ export default function Player() {
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-    setDrawer(false);
+    outlineDialog.current?.close();
     setVideoFocus(false);
   }, [page?.id]);
 
@@ -111,6 +117,11 @@ export default function Player() {
   const next = coursePages.slice(idx + 1).find(isOpen);
   const done = coursePages.filter((p) => isDone(p.id)).length;
   const approved = isApproved(page.id, page);
+  // One clear next step: while this page's quiz or test is unfinished, the page-end link stays quiet.
+  const quizPending = open && page.blocks.some((b) => b.t === "quiz") && !isDone(page.id);
+  const forwardCls = quizPending
+    ? "flex h-12 items-center gap-2 rounded-full border border-border bg-canvas px-5 text-[14px] font-semibold text-text-body transition-colors duration-150 hover:bg-studio"
+    : "flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-bold text-white transition-colors duration-150 hover:bg-primary-hover";
   // A topic page with a question-stop clip is video-led; without one (or without media) it reads.
   const videoClips = videoLedBlocks(page);
   const clipIds = page.blocks.filter((b) => b.t === "video").map((b) => b.t === "video" ? b.clip : "");
@@ -119,13 +130,17 @@ export default function Player() {
   const topicNum = page.kind === "topic" ? page.title.match(/^\d+\.\d+(?=\s)/)?.[0] : undefined;
   const sectionLabel = mod.kind === "section" ? `Section ${mod.number}` : mod.kind === "start" ? "Start here" : "Final review";
   const modules = modulesInCourse(course.id);
+  // Iteration 3: the same reviewed topic in its other available formats (Quizlet's "one set, many modes").
+  const studyAs = page.kind === "topic" && open
+    ? topicFormats(page, { lessons: scoped.lessons, questions: scoped.questions, cards: scoped.cards, modules: scoped.modules }, formatOptions)
+    : [];
 
-  const outline = <Outline modules={modules} currentId={page.id} isDone={isDone} isOpen={isOpen} onNavigate={() => setDrawer(false)} />;
+  const outline = <Outline modules={modules} currentId={page.id} isDone={isDone} isOpen={isOpen} onNavigate={() => outlineDialog.current?.close()} />;
 
   return (
     <div className="alm-focus min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-hairline bg-white/95 backdrop-blur" style={{ viewTransitionName: "player-header" }}>
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:h-[60px] sm:px-6">
+        <div className="alm-reader-layout flex h-14 items-center sm:h-[60px]">
           <Link href={`/app/courses/${course.id}`} aria-label="Close the course player" className="grid h-11 w-11 flex-none place-items-center rounded-full border border-hairline bg-white hover:bg-mist sm:h-10 sm:w-10">
             <XIcon size={18} />
           </Link>
@@ -149,7 +164,7 @@ export default function Player() {
             </button>
           )}
           <FocusProgress value={coursePages.length ? done / coursePages.length : 0} label={`${done} of ${coursePages.length} pages`} />
-          <button onClick={() => setDrawer(true)} className="grid h-11 w-11 flex-none place-items-center rounded-full border border-hairline text-[18px] text-ink hover:bg-mist lg:hidden" aria-haspopup="dialog" aria-label="Course outline">
+          <button onClick={() => outlineDialog.current?.showModal()} className="grid h-11 w-11 flex-none place-items-center rounded-full border border-hairline text-[18px] text-ink hover:bg-mist lg:hidden" aria-haspopup="dialog" aria-label="Course outline">
             ☰
           </button>
         </div>
@@ -160,20 +175,23 @@ export default function Player() {
         </div>
       )}
 
-      {drawer && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Course outline">
-          <button className="absolute inset-0 bg-ink/40" aria-label="Close the outline" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[min(360px,88vw)] flex-col bg-ground shadow-xl">
-            <div className="flex items-center justify-between px-4 py-3">
-              <p className="font-display text-lg font-semibold">Course outline</p>
-              <button onClick={() => setDrawer(false)} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full bg-white">
+      <dialog
+        ref={outlineDialog}
+        aria-labelledby="course-outline-title"
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(360px,88vw)] max-w-none bg-ground text-ink backdrop:bg-ink/40"
+      >
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-between px-4 py-3">
+            <h2 id="course-outline-title" className="font-display text-lg font-semibold">Course outline</h2>
+            <form method="dialog">
+              <button aria-label="Close the outline" className="grid h-11 w-11 place-items-center rounded-full bg-white">
                 <XIcon size={16} />
               </button>
-            </div>
-            <div data-outline-scroll className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">{outline}</div>
+            </form>
           </div>
+          <div data-outline-scroll className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">{outline}</div>
         </div>
-      )}
+      </dialog>
 
       {videoFocus && containsVideo && open && (
         <button type="button" onClick={scrollToVideo} aria-label="Return to the current video"
@@ -181,15 +199,15 @@ export default function Player() {
           ↑ Return to video
         </button>
       )}
-      <div className={`mx-auto grid gap-5 px-4 pb-16 pt-5 sm:px-6 ${videoFocus ? "max-w-[1060px] grid-cols-1" : "max-w-[1440px] lg:grid-cols-[268px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)_272px] xl:gap-7"}`}>
+      <div className={`alm-reader-layout grid pb-16 pt-5 ${videoFocus ? "max-w-[1060px] grid-cols-1" : "lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_14rem]"}`}>
         {!videoFocus && <aside data-outline-scroll className="sticky top-[80px] hidden h-[calc(100dvh-96px)] overflow-y-auto pr-1 lg:block">{outline}</aside>}
 
         <main className="min-w-0">
-          <article className={`alm-lesson-content mx-auto w-full ${videoFocus ? "max-w-[900px]" : "max-w-[760px]"}`}>
+          <article className={`alm-lesson-content mx-auto w-full ${videoFocus ? "max-w-[900px]" : "max-w-[680px]"}`}>
             <nav aria-label="Breadcrumb" className="mb-1.5 text-[13px] font-medium text-ink-muted">
               {mod.kind !== "section" ? sectionLabel : topicNum ? `${sectionLabel} · Topic ${topicNum}` : page.groupTitle === page.title ? `${sectionLabel} · ${mod.title}` : `${sectionLabel} · ${page.groupTitle}`}
             </nav>
-            <h1 className="font-display text-[26px] leading-[1.08] font-bold tracking-[-.035em] sm:text-[34px]">{topicNum ? page.title.slice(topicNum.length).trim() : page.title}</h1>
+            <h1 className="alm-reader-heading font-display font-bold tracking-[-.035em]">{topicNum ? page.title.slice(topicNum.length).trim() : page.title}</h1>
             {containsVideo && open && <button type="button" onClick={() => setVideoFocus((v) => !v)} aria-pressed={videoFocus}
               className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#D9D2F3] bg-white px-4 text-[13px] font-bold text-violet-700 sm:hidden">
               {videoFocus ? "← Return to lesson layout" : "Focus on video ↗"}
@@ -209,6 +227,8 @@ export default function Player() {
               )}
               {preview && <span className={`rounded-full px-3 py-1 ${approved ? "bg-mint text-correct" : "bg-[#FFE9DC] text-[#A8430A]"}`}>{approved ? "Approved for release (preview)" : "Awaiting content review (preview)"}</span>}
             </div>
+
+            {studyAs.length > 0 && <StudyAsTabs formats={studyAs} onWatch={scrollToVideo} />}
 
             {!open ? (
               <div className="rounded-[16px] border border-hairline bg-white p-6 text-ink-body">
@@ -243,8 +263,8 @@ export default function Player() {
               )
             )}
 
-            {open && (
-              <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-hairline pt-5 text-[13px] text-ink-muted xl:hidden">
+            {open && videoFocus && (
+              <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-hairline pt-5 text-[13px] text-ink-muted">
                 <TutorButton lessonId={page.id} label="Ask the tutor about this page" />
                 <ReportButton itemId={page.id} itemType="page" />
                 {page.source && <span className="basis-full pt-1 text-[13px]">Source: {page.source}</span>}
@@ -253,25 +273,25 @@ export default function Player() {
 
             <div ref={endRef} className="mt-8 flex flex-wrap items-center gap-3 border-t border-hairline pt-5">
               {prev ? (
-                <Link href={`/app/learn/${prev.id}`} transitionTypes={["nav-back"]} aria-label={`Previous: ${prev.shortTitle ?? prev.title}`} className="flex h-12 max-w-[45%] min-w-0 items-center gap-1.5 rounded-[12px] border-[1.5px] border-[#D9D2F3] bg-white px-4 text-[14px] font-bold text-violet-deep hover:bg-mist">
+                <Link href={`/app/learn/${prev.id}`} transitionTypes={["nav-back"]} aria-label={`Previous: ${prev.shortTitle ?? prev.title}`} className="flex h-12 max-w-[45%] min-w-0 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-text-body hover:bg-studio">
                   <span aria-hidden="true">←</span><span className="truncate"><span className="sm:hidden">Back</span><span className="hidden sm:inline">{prev.shortTitle ?? prev.title}</span></span>
                 </Link>
               ) : null}
               <span className="hidden min-w-0 flex-1 truncate text-[13px] text-ink-muted sm:block">{next ? `Next: ${next.shortTitle ?? next.title} · ${minutesFor(next)} min` : ""}</span>
               <span className="flex-1 sm:hidden" />
               {next ? (
-                <Link href={`/app/learn/${next.id}`} transitionTypes={["nav-forward"]} onClick={() => SELF_COMPLETING.has(page.kind) && checksAnswered && markDone()} aria-label={`Next: ${next.shortTitle ?? next.title}`} className="flex h-12 items-center gap-2 rounded-[12px] bg-violet px-5 text-[15px] font-bold text-white hover:bg-[#4A2DE6]">
+                <Link href={`/app/learn/${next.id}`} transitionTypes={["nav-forward"]} onClick={() => SELF_COMPLETING.has(page.kind) && checksAnswered && markDone()} aria-label={`Next: ${next.shortTitle ?? next.title}`} className={forwardCls}>
                   {next.kind === "topic" ? "Next topic" : "Next page"} <ArrowRightIcon size={16} />
                 </Link>
               ) : (
-                <Link href={`/app/courses/${course.id}`} className="flex h-12 items-center gap-2 rounded-[12px] bg-violet px-5 text-[15px] font-bold text-white hover:bg-[#4A2DE6]">
+                <Link href={`/app/courses/${course.id}`} className={forwardCls}>
                   Back to the course <ArrowRightIcon size={16} />
                 </Link>
               )}
             </div>
           </article>
         </main>
-        {!videoFocus && <aside className="sticky top-[80px] hidden h-[calc(100dvh-100px)] flex-col gap-4 overflow-y-auto xl:flex">
+        {!videoFocus && open && <aside aria-label="Lesson resources" className="min-w-0 space-y-4 lg:col-start-2 xl:sticky xl:top-[80px] xl:col-start-3 xl:max-h-[calc(100dvh-100px)] xl:self-start xl:overflow-y-auto">
           <div id="player-chapters" className="empty:hidden" />
           {page.source && (
             <details className="rounded-[16px] border border-hairline bg-white p-4">
@@ -279,13 +299,13 @@ export default function Player() {
               <p className="mt-3 text-[13px] leading-normal text-ink-body">{page.source}</p>
             </details>
           )}
-          <section className="flex flex-col gap-2 rounded-[16px] border border-hairline bg-white p-4 [&_button]:min-h-11 [&_button]:w-full [&_button]:justify-center [&_button]:rounded-[12px]">
-            <p className="text-[11px] font-extrabold tracking-[.12em] text-ink-muted">STUCK?</p>
+          <details className="rounded-[16px] border border-hairline bg-white px-4 [&_button]:min-h-11 [&_button]:w-full [&_button]:justify-center [&_button]:rounded-[12px]">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-text">Lesson help and feedback</summary>
             <TutorButton lessonId={page.id} label="Ask the tutor about this page" />
-            <div className="text-center">
+            <div className="pb-2 text-center">
               <ReportButton itemId={page.id} itemType="page" />
             </div>
-          </section>
+          </details>
         </aside>}
       </div>
     </div>

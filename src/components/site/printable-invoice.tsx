@@ -46,18 +46,18 @@ export function PrintableInvoice({id,token}:{id:string;token:string}) {
   const prepLabel=invoice.status==="delivered"?"Delivered":invoice.status==="review"?"Quality review":
     invoice.status==="in_production"?"In production":invoice.paymentStatus==="verified"?"Payment verified":"Awaiting payment";
   return (
-    <div className="space-y-6">
+    <div className="alm-invoice grid alm-grid-gap">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link href="/courses" className="text-sm font-semibold text-violet-700">← Back to courses</Link>
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={()=>void refresh()} className="rounded-full border border-hairline bg-white px-4 py-2 text-sm font-semibold">Refresh status</button>
-          <button type="button" onClick={()=>window.print()} className="rounded-full bg-violet px-5 py-2 font-bold text-white">Print / Save PDF</button>
+          <button type="button" onClick={()=>void refresh()} className="alm-action alm-action-secondary">Refresh status</button>
+          <button type="button" onClick={()=>window.print()} className="alm-action">Print / Save PDF</button>
         </div>
       </div>
       <PaymentSteps id={id} token={token} invoice={invoice} bank={bank} whatsappNumber={whatsappNumber}
         onRefresh={refresh}/>
-      <article className="rounded-tile bg-white p-5 sm:p-9 print:rounded-none print:p-0 print:shadow-none" aria-label="Almanac invoice">
-        <div className="flex flex-wrap items-start justify-between gap-6 border-b border-hairline pb-6">
+      <article className="alm-card alm-invoice-paper" aria-label="Almanac invoice">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline pb-4">
           <div><p className="font-display text-3xl font-semibold">Almanac</p>
             <p className="mt-1 text-sm text-ink-muted">One place. A clearer way to learn.</p>
           </div>
@@ -67,7 +67,7 @@ export function PrintableInvoice({id,token}:{id:string;token:string}) {
             <p className="mt-1 text-xs text-ink-muted">Issued {new Date(invoice.createdAt).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"})}</p>
           </div>
         </div>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
+        <div className="mt-4 grid alm-grid-gap sm:grid-cols-2">
           <div><p className="text-xs font-bold uppercase text-ink-muted">Prepared for</p>
             <p className="mt-2 font-semibold">{invoice.name}</p><p className="text-sm text-ink-body">{invoice.email}</p></div>
           <div><p className="text-xs font-bold uppercase text-ink-muted">Order summary</p>
@@ -127,7 +127,7 @@ export function PrintableInvoice({id,token}:{id:string;token:string}) {
           <p className="mt-2">This is a payment invoice, not a payment receipt. Access codes are issued only after payment verification. For questions, email {ALMANAC_SUPPORT_EMAIL}.</p>
         </div>
       </article>
-      {invoice.paymentStatus==="verified"&&<section className="rounded-tile border border-hairline bg-white p-5 sm:p-7 print:hidden">
+      {invoice.paymentStatus==="verified"&&<section className="alm-card alm-card-pad print:hidden">
         <h2 className="font-display text-2xl font-semibold">Your learning workspace is ready for access</h2>
         <p className="mt-2 text-sm text-ink-body">After payment verification, Almanac staff provide your access code by email. Sign in to view preparation milestones and resources released specifically for your order. Course files may still be in preparation.</p>
         <div className="mt-4 flex flex-wrap gap-3">

@@ -1,0 +1,85 @@
+name: Platform preview contracts
+on:
+  pull_request:
+    paths:
+      - "src/lib/platform/**"
+      - "src/lib/payments/creem-*.ts"
+      - "scripts/check-platform-preview.mjs"
+      - "scripts/check-platform-preview-input.mjs"
+      - "src/app/study-plan-preview/**"
+      - "src/app/courses/page.tsx"
+      - "scripts/check-platform-preview-http.mjs"
+      - "scripts/library-intake.mjs"
+      - "scripts/check-library-intake.mjs"
+      - "scripts/library-upload.mjs"
+      - "scripts/check-library-upload.mjs"
+      - "scripts/check-learner-answer-retries.sql"
+      - "supabase/migrations/*_deduplicate_learner_answer_attempts.sql"
+      - "src/lib/answer-sync.ts"
+      - "src/lib/store.tsx"
+      - "scripts/*mux-pilot*.mjs"
+      - "src/app/api/internal/mux-pilot/**"
+      - "src/app/coach/mux-pilot/**"
+      - "src/components/mux-pilot-player.tsx"
+      - "tsconfig.json"
+      - "scripts/check-institution-targets.mjs"
+      - "scripts/check-creem-payment-contract.mjs"
+      - "learning-experience/media-manifest.schema.json"
+      - "learning-experience/prototypes/media-manifest-gate.mjs"
+      - ".github/workflows/platform-preview.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/check-institution-targets.mjs
+      - run: node scripts/check-library-intake.mjs
+      - run: node scripts/check-library-upload.mjs
+      - run: node scripts/check-mux-pilot-upload.mjs
+      - run: node --experimental-strip-types scripts/check-platform-preview.mjs
+      - run: node --experimental-strip-types scripts/check-platform-preview-input.mjs
+      - run: node learning-experience/prototypes/media-manifest-gate.mjs
+      - run: node --experimental-strip-types scripts/check-creem-payment-contract.mjs
+  learner-write-contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: almanac_answer_fixture
+          POSTGRES_PASSWORD: local-almanac-answer-fixture
+        ports:
+          - 5432/tcp
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGDATABASE: almanac_answer_fixture
+      PGUSER: postgres
+      PGPASSWORD: local-almanac-answer-fixture
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -X -f scripts/check-learner-answer-retries.sql
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+  built-app-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3149
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local-mux-pilot-fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: node scripts/check-platform-preview-http.mjs
+      - run: node scripts/check-mux-pilot-http.mjs

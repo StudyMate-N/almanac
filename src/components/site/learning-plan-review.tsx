@@ -34,9 +34,9 @@ export function LearningPlanReview({id,token,plan,onRefresh}:{
   }catch{setNotice("We couldn't record your response. Please try again.");}
   finally{setBusy(false);}
  }
- return <section className="rounded-tile border border-hairline bg-white p-5 sm:p-7 print:hidden">
+ return <section className="alm-card alm-card-pad print:hidden">
   <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">PERSONALIZED LEARNING</p>
-  <h2 className="mt-2 font-display text-2xl font-semibold">Your Learning Plan</h2>
+  <h2 className="alm-panel-title mt-2">Your Learning Plan</h2>
   {status==="pending"?<div className="mt-4 rounded-2xl bg-mist p-4">
    <p className="font-semibold">Your plan is being prepared.</p>
    <p className="mt-2 text-sm text-ink-body">Once your course information is reviewed, we'll share the topics, learning goals, and important dates identified for your package. You'll have a chance to confirm them or request adjustments.</p>

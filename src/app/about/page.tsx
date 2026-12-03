@@ -5,11 +5,11 @@ import { SiteHeader, SiteFooter } from "@/components/site/chrome";
 export const metadata: Metadata = { title: "About Almanac", description: "A clearer, more organized way to work through what you are learning." };
 
 export default function AboutPage() {
-  return <div className="min-h-screen bg-ground text-ink"><SiteHeader/>
-    <main className="mx-auto max-w-[940px] px-4 pb-24 pt-8 sm:px-6">
+  return <div className="alm-public min-h-screen"><SiteHeader/>
+    <main className="alm-page alm-page-reading">
       <p className="text-xs font-bold uppercase tracking-widest text-violet-700">About Almanac</p>
-      <h1 className="mt-4 max-w-3xl font-display text-[42px] font-semibold leading-tight sm:text-[54px]">One place. A clearer way to learn.</h1>
-      <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink-body">Almanac brings study materials, learning plans and progress into one organized experience. It is designed for people following a course, preparing for an exam, or learning independently.</p>
+      <h1 className="alm-page-title mt-3">One place. A clearer way to learn.</h1>
+      <p className="alm-body-copy mt-3 max-w-2xl text-ink-body">Almanac brings study materials, learning plans and progress into one organized experience. It is designed for people following a course, preparing for an exam, or learning independently.</p>
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         {[
           ["Understanding", "Clear explanations and practice to build confidence in what you learn."],
